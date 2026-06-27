@@ -58,6 +58,19 @@ def test_dotfile_paths(tmp_path: Path) -> None:
     assert mr.tmp_dir == tmp_path / ".tmp"
 
 
+def test_custom_index_root(tmp_path: Path) -> None:
+    memory_dir = tmp_path / "memory"
+    index_dir = tmp_path / "runtime-index"
+    mr = MemoryRoot(memory_dir, index_root=index_dir)
+    assert mr.root == memory_dir.resolve()
+    assert mr.index_dir == index_dir.resolve()
+    assert mr.lancedb_dir == index_dir.resolve() / "lancedb"
+    assert mr.sqlite_dir == index_dir.resolve() / "sqlite"
+    assert mr.system_db == index_dir.resolve() / "sqlite" / "system.db"
+    assert mr.lock_file == memory_dir.resolve() / ".lock"
+    assert mr.tmp_dir == memory_dir.resolve() / ".tmp"
+
+
 def test_ensure_creates_required_dirs(tmp_path: Path) -> None:
     mr = MemoryRoot(tmp_path / "fresh")
     mr.ensure()
@@ -110,6 +123,16 @@ def test_ensure_preserves_user_edited_ome_config(tmp_path: Path) -> None:
     mr.ome_config.write_bytes(custom)
     mr.ensure()
     assert mr.ome_config.read_bytes() == custom
+
+
+def test_default_uses_configured_index_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("EVEROS_MEMORY__ROOT", str(tmp_path / "memory"))
+    monkeypatch.setenv("EVEROS_MEMORY__INDEX_ROOT", str(tmp_path / "index"))
+    mr = MemoryRoot.default()
+    assert mr.root == (tmp_path / "memory").resolve()
+    assert mr.index_dir == (tmp_path / "index").resolve()
 
 
 def test_frozen_dataclass_hashable(tmp_path: Path) -> None:

@@ -59,7 +59,9 @@ def _get_embedding() -> EmbeddingProvider | None:
     from everos.config import load_settings
 
     cfg = load_settings().embedding
-    if not cfg.model or cfg.api_key is None:
+    if cfg.provider not in ("bigmodel", "kunpeng") and (
+        not cfg.model or cfg.api_key is None
+    ):
         logger.warning(
             "embedding_not_configured",
             hint="set [embedding] model / api_key to enable vector / hybrid search",
@@ -105,7 +107,9 @@ def _get_llm_client() -> LLMClient | None:
     from everos.config import load_settings
 
     cfg = load_settings().llm
-    if cfg.api_key is None or not cfg.base_url:
+    if cfg.provider not in ("bigmodel", "kunpeng") and (
+        cfg.api_key is None or not cfg.base_url
+    ):
         logger.warning(
             "llm_not_configured",
             hint="set [llm] api_key / base_url to enable hybrid / agentic search",

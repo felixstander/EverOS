@@ -15,6 +15,10 @@
 # memory-root is the single directory holding all persisted memory.
 # `~` is expanded; the path is resolved when MemoryRoot is constructed.
 root = "~/.everos"
+# Optional derived-index/runtime-state root. Omit to use `<memory.root>/.index`.
+# Set this to a local/block-storage path when `root` is on NAS/NFS.
+# Override via `EVEROS_MEMORY__INDEX_ROOT`.
+# index_root = "/var/lib/everos/index"
 # Effective timezone for date buckets and timestamps. Drives
 # component.utils.datetime; this is the SOLE source — OS `TZ` is not
 # read. Override via `EVEROS_MEMORY__TIMEZONE` env var if needed.
@@ -55,9 +59,15 @@ cache_size_kb = 2048
 # read_consistency_seconds = 5.0
 
 [llm]
-# Provider-agnostic OpenAI-protocol client config. Override via env:
+# LLM provider. Supported values:
+#   openai   -> OpenAI-compatible chat completions
+#   company  -> internal OpenAI-compatible company gateway
+#   bigmodel -> BigModel gateway with signed headers
+#   kunpeng  -> Kunpeng direct HTTP API, URLs from component/config/config_<ENV>.conf
+# Override via env:
 #   EVEROS_LLM__MODEL, EVEROS_LLM__API_KEY, EVEROS_LLM__BASE_URL
 # Or via a ``.env`` file next to the project root (auto-loaded).
+# provider = "openai"
 model = "gpt-4o-mini"
 # api_key = ""
 # base_url = ""
@@ -77,10 +87,16 @@ max_concurrency = 4
 # file_uri_max_bytes = 52428800   # 50 MiB cap per file:// asset
 
 [embedding]
-# OpenAI-compatible embedding endpoint. Override via env:
+# Embedding provider. Supported values:
+#   openai   -> OpenAI-compatible embeddings
+#   bigmodel -> BigModel gateway with signed headers
+#   kunpeng  -> Kunpeng direct HTTP API, URLs from component/config/config_<ENV>.conf
+# Override via env:
 #   EVEROS_EMBEDDING__MODEL, EVEROS_EMBEDDING__API_KEY, EVEROS_EMBEDDING__BASE_URL
 # model / api_key / base_url have no shipped defaults — must be set
-# (env or user toml) before the embedding capability is used.
+# (env or user toml) before OpenAI/BigModel embedding is used. Kunpeng uses
+# service_id/private_key/agent_type/user_id instead.
+# provider = "openai"
 # model     = "Qwen/Qwen3-Embedding-4B"
 # api_key   = ""
 # base_url  = "https://api.example.com/v1"
@@ -104,6 +120,10 @@ timeout_seconds = 30.0
 max_retries     = 3
 batch_size      = 10
 max_concurrent  = 5
+
+[git]
+auto_commit = false
+timeout_seconds = 10.0
 
 [boundary_detection]
 # Passed through to ``everalgo.BoundaryDetector.adetect``.

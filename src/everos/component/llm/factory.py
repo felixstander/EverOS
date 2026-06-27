@@ -4,30 +4,90 @@ from __future__ import annotations
 
 from everos.config import LLMSettings
 
+from .bigmodel_provider import BigModelProvider
+from .company_provider import CompanyLLMProvider
+from .kunpeng_provider import KunpengProvider
 from .openai_provider import OpenAIProvider
 from .protocol import LLMClient
 
 
 def build_llm_provider(settings: LLMSettings) -> LLMClient:
-    """Build an OpenAI-compatible LLM provider from settings.
+    if settings.provider == "kunpeng":
+        if not settings.kunpeng_user_id:
+            raise ValueError(
+                "Kunpeng LLM user_id is not configured "
+                "(set EVEROS_LLM__KUNPENG_USER_ID)"
+            )
+        return KunpengProvider(
+            service_id=settings.kunpeng_service_id,
+            private_key=(
+                settings.kunpeng_private_key.get_secret_value()
+                if settings.kunpeng_private_key is not None
+                else None
+            ),
+            agent_type=settings.kunpeng_agent_type,
+            user_id=settings.kunpeng_user_id,
+            model=settings.model,
+            timeout=settings.timeout,
+            temperature=settings.temperature,
+            max_tokens=settings.max_tokens,
+        )
 
-    Unwraps :class:`pydantic.SecretStr` here so downstream callers never
-    touch the raw key directly. Fails fast if either ``api_key`` or
-    ``base_url`` is missing — caller is expected to set them via
-    ``.env`` / user toml / programmatic init before calling.
+    if settings.provider == "bigmodel":
+        model = None if settings.model == LLMSettings().model else settings.model
+        if not model:
+            raise ValueError(
+                "BigModel LLM model is not configured "
+                "(set EVEROS_LLM__MODEL)"
+            )
+        return BigModelProvider(
+            model=model,
+            api_key=(
+                settings.api_key.get_secret_value()
+                if settings.api_key is not None
+                else ""
+            ),
+            base_url=settings.base_url,
+            app_key=settings.bigmodel_app_key,
+            app_secret=(
+                settings.bigmodel_app_secret.get_secret_value()
+                if settings.bigmodel_app_secret is not None
+                else None
+            ),
+            rsa_private_key=(
+                settings.bigmodel_rsa_private_key.get_secret_value()
+                if settings.bigmodel_rsa_private_key is not None
+                else None
+            ),
+            scene_id=settings.bigmodel_scene_id,
+            stream=settings.bigmodel_stream,
+            timeout=settings.timeout,
+            temperature=settings.temperature,
+            max_tokens=settings.max_tokens,
+        )
 
-    Args:
-        settings: The :class:`LLMSettings` slice from
-            :func:`everos.config.load_settings`.
+    if settings.provider == "company":
+        if not settings.base_url:
+            raise ValueError(
+                "Company LLM base_url is not configured "
+                "(set EVEROS_LLM__BASE_URL or [llm] base_url in user toml)"
+            )
+        if not settings.user_id:
+            raise ValueError(
+                "Company LLM user_id is not configured "
+                "(set EVEROS_LLM__USER_ID or [llm] user_id in user toml)"
+            )
+        return CompanyLLMProvider(
+            model=settings.model,
+            base_url=settings.base_url,
+            user_id=settings.user_id,
+            request_id=settings.request_id,
+            timeout=settings.timeout,
+            temperature=settings.temperature,
+            max_tokens=settings.max_tokens,
+            enable_thinking=settings.enable_thinking,
+        )
 
-    Returns:
-        A provider that structurally satisfies
-        :class:`everalgo.llm.LLMClient` and can be passed to everalgo
-        operators via ``llm=``.
-
-    Raises:
-        ValueError: If ``api_key`` or ``base_url`` is unset.
-    """
     if settings.api_key is None:
         raise ValueError(
             "LLM api_key is not configured "
@@ -42,4 +102,7 @@ def build_llm_provider(settings: LLMSettings) -> LLMClient:
         model=settings.model,
         api_key=settings.api_key.get_secret_value(),
         base_url=settings.base_url,
+        timeout=settings.timeout,
+        temperature=settings.temperature,
+        max_tokens=settings.max_tokens,
     )

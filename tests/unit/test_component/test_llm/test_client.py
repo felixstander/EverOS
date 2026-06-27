@@ -23,14 +23,16 @@ def _patch_settings(
     *,
     api_key: str | None,
     base_url: str | None,
+    llm: LLMSettings | None = None,
 ) -> None:
     """Stub the ``load_settings`` reference bound inside the client module."""
     cfg = Settings(
-        llm=LLMSettings(
+        llm=llm
+        or LLMSettings(
             model="gpt-4o-mini",
             api_key=SecretStr(api_key) if api_key is not None else None,
             base_url=base_url,
-        )
+        ),
     )
     monkeypatch.setattr(_client_mod, "load_settings", lambda: cfg)
 
@@ -55,10 +57,60 @@ def test_returns_singleton_when_configured(monkeypatch: pytest.MonkeyPatch) -> N
     _reset_singleton(monkeypatch)
     _patch_settings(monkeypatch, api_key="sk-test", base_url="https://example.test")
     sentinel = object()
-    monkeypatch.setattr(_client_mod, "build_client", lambda cfg: sentinel)
+    monkeypatch.setattr(_client_mod, "build_llm_provider", lambda cfg: sentinel)
 
     first = _client_mod.get_llm_client()
     second = _client_mod.get_llm_client()
 
     assert first is sentinel
     assert first is second
+
+
+def test_kunpeng_provider_does_not_require_api_key_or_base_url(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _reset_singleton(monkeypatch)
+    _patch_settings(
+        monkeypatch,
+        api_key=None,
+        base_url=None,
+        llm=LLMSettings(
+            provider="kunpeng",
+            model="m",
+            api_key=None,
+            base_url=None,
+            kunpeng_service_id="svc",
+            kunpeng_private_key=SecretStr("00"),
+            kunpeng_agent_type="chat",
+            kunpeng_user_id="user",
+        ),
+    )
+    sentinel = object()
+    monkeypatch.setattr(_client_mod, "build_llm_provider", lambda cfg: sentinel)
+
+    assert _client_mod.get_llm_client() is sentinel
+
+
+def test_bigmodel_provider_does_not_require_api_key_or_base_url(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _reset_singleton(monkeypatch)
+    _patch_settings(
+        monkeypatch,
+        api_key=None,
+        base_url=None,
+        llm=LLMSettings(
+            provider="bigmodel",
+            model="m",
+            api_key=None,
+            base_url=None,
+            bigmodel_app_key="app-key",
+            bigmodel_app_secret=SecretStr("app-secret"),
+            bigmodel_rsa_private_key=SecretStr("00"),
+            bigmodel_scene_id="0",
+        ),
+    )
+    sentinel = object()
+    monkeypatch.setattr(_client_mod, "build_llm_provider", lambda cfg: sentinel)
+
+    assert _client_mod.get_llm_client() is sentinel

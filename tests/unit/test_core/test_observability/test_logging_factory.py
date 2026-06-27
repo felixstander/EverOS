@@ -47,6 +47,33 @@ def test_configure_logging_emits_through_structlog(
     assert "k=v" in plain
 
 
+def test_configure_logging_text_has_no_ansi_codes(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("EVEROS_LOG_FORMAT", "text")
+    configure_logging(level="INFO")
+    logger = get_logger("everos.test")
+    logger.warning("hello", k="v")
+    out = capsys.readouterr().out
+    assert "\x1b[" not in out
+    assert "[warning" in out
+
+
+def test_configure_logging_can_emit_json(
+    capsys: pytest.CaptureFixture[str],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("EVEROS_LOG_FORMAT", "json")
+    configure_logging(level="INFO")
+    logger = get_logger("everos.test")
+    logger.warning("hello", k="值")
+    out = capsys.readouterr().out
+    assert "\x1b[" not in out
+    assert '"event": "hello"' in out
+    assert '"k": "值"' in out
+
+
 def test_configure_logging_demotes_noisy_http_loggers_to_warning(
     capsys: pytest.CaptureFixture[str],
 ) -> None:

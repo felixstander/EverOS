@@ -26,7 +26,7 @@ import asyncio
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from everos.component.llm import get_llm_client
 from everos.config import load_settings
@@ -61,6 +61,7 @@ class MemorizeResult(BaseModel):
 
     message_count: int
     status: Literal["accumulated", "extracted"]
+    extracted_md_paths: list[str] = Field(default_factory=list)
 
 
 # Lazy singletons ────────────────────────────────────────────────────────────
@@ -218,13 +219,18 @@ async def _memorize_locked(
         )
         user_outcome, agent_outcome = await asyncio.gather(user_task, agent_task)
         merged_status = _merge_status(user_outcome.status, agent_outcome.status)
+        md_paths = _merge_md_paths(
+            user_outcome.extracted_md_paths, agent_outcome.extracted_md_paths
+        )
     else:
         user_outcome = await user_task
         merged_status = _merge_status(user_outcome.status, "skipped")
+        md_paths = list(user_outcome.extracted_md_paths)
 
     return MemorizeResult(
         message_count=len(payload.get("messages", [])),
         status=merged_status,
+        extracted_md_paths=md_paths,
     )
 
 
@@ -236,3 +242,13 @@ def _merge_status(
     if user == "extracted" or agent == "extracted":
         return "extracted"
     return "accumulated"
+
+
+def _merge_md_paths(user_paths: list[str], agent_paths: list[str]) -> list[str]:
+    seen: set[str] = set()
+    out: list[str] = []
+    for p in (*user_paths, *agent_paths):
+        if p not in seen:
+            seen.add(p)
+            out.append(p)
+    return out

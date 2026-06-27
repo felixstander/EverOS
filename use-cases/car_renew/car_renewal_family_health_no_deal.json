@@ -1,0 +1,287 @@
+{
+  "session_id": "car_renewal_334d9946",
+  "app_id": "car",
+  "project_id": "renew",
+  "messages": [
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621600000,
+      "content": "算了，我想了解一下健康险，最近家里人生病住院挺多的，花了挺多钱，想买个健康险保障一下。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621610000,
+      "content": "王先生您好，理解您的想法。最近家里是什么情况？我帮您看看有没有合适的健康险。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621620000,
+      "content": "理解，您方便说说家里的情况吗？我帮您看看哪款健康险比较合适。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621630000,
+      "content": "我家有两个孩子，一个6岁，一个3岁。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621640000,
+      "content": "两个宝宝，正是活泼好动的年纪。那家里老人也一起住吗？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621650000,
+      "content": "是的，我爸妈跟我们一起住，我爸今年68了。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621660000,
+      "content": "四世同堂挺热闹的。最近老人身体怎么样？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621670000,
+      "content": "不太好，我爸上周摔了一跤，髋骨骨折，现在还在卧床。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621680000,
+      "content": "那真是不小心，老人家骨质疏松容易摔跤。目前医疗费是怎么处理的？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621690000,
+      "content": "用的医保，但自费部分也不少，护理费也得自己掏。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621700000,
+      "content": "这种情况如果有一份涵盖骨折和住院津贴的健康险，能减轻不少压力。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621710000,
+      "content": "我两个孩子这两天也感冒发烧，轮番跑医院。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621720000,
+      "content": "儿童医院最近人确实多。您主要担心孩子哪方面？门诊还是住院？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621730000,
+      "content": "门诊多，但我也怕发展成肺炎住院。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621740000,
+      "content": "那可以考虑带门诊报销+住院津贴的儿童健康险，一年几百块。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621750000,
+      "content": "我爸妈这个岁数还能买吗？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621760000,
+      "content": "68岁有些产品还能买，但可能要做健康告知，骨折如果是近期发生的，会作为既往症除外。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621770000,
+      "content": "那就是说我爸这次骨折不管了？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621780000,
+      "content": "新投保的产品通常对投保前已发生的事故免责，但后续新的意外或疾病可以保。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621790000,
+      "content": "感觉有点不划算。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621800000,
+      "content": "能理解。其实您作为家庭经济支柱，最该先保的是自己。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621810000,
+      "content": "我自己有社保，应该够了吧？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621820000,
+      "content": "社保是基础，但自费药、进口器材、ICU这些不报。一份百万医疗险一年也就几百块。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621830000,
+      "content": "这么多险种一起买，一年得多少钱？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621840000,
+      "content": "按您家情况：您和爱人各一份百万医疗，两个孩子门诊险，老人防癌/意外险，大概一年一万二左右。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621850000,
+      "content": "一万二？太贵了，我车险才五千多。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621860000,
+      "content": "车险和健康险确实不一样，健康险出险概率随着年龄增长会高很多。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621870000,
+      "content": "那能不能只给孩子买？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621880000,
+      "content": "可以，只给孩子买门诊+住院险，两个娃一年大概一千五左右。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621890000,
+      "content": "一千五也不便宜啊，而且孩子感冒发烧也不一定能报销多少吧？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621900000,
+      "content": "门诊一般有100元免赔额，报销比例70%-80%，住院按实际费用报。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621910000,
+      "content": "免赔额是什么？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621920000,
+      "content": "就是每次门诊自己先掏100块，超过部分才报销。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621930000,
+      "content": "那等于每次感冒花两三百，也报不了多少。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621940000,
+      "content": "确实小额门诊报销有限，主要防大病住院的高额支出。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621950000,
+      "content": "我再想想吧，最近家里开支大，车险刚交完。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621960000,
+      "content": "明白的，您先忙家里的事。健康险随时可以咨询，不需要今天就定。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621970000,
+      "content": "好，有需要我再找你。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749621980000,
+      "content": "好的，祝您父亲早日康复，孩子们也快点好起来。随时联系。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749621990000,
+      "content": "谢谢，先这样。"
+    }
+  ]
+}

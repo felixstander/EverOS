@@ -29,7 +29,7 @@ from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import BaseModel, Field, SecretStr, field_validator
+from pydantic import AliasChoices, BaseModel, Field, SecretStr, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -56,6 +56,13 @@ class MemorySettings(BaseModel):
     """memory-root configuration."""
 
     root: Path = Path("~/.everos")
+    index_root: Path | None = None
+    """Optional root for derived indexes and runtime SQLite state.
+
+    When omitted, indexes live under ``<memory.root>/.index``. Set this to a
+    local/block-storage path when ``memory.root`` is mounted from NAS/NFS.
+    Override via ``EVEROS_MEMORY__INDEX_ROOT``.
+    """
     timezone: str = "UTC"
     """Effective timezone for date buckets and timestamps.
 
@@ -118,14 +125,50 @@ class LLMSettings(BaseModel):
     endpoint plugs in via ``base_url``.
 
     Env binding (via parent ``Settings``):
+        EVEROS_LLM__PROVIDER
         EVEROS_LLM__MODEL
         EVEROS_LLM__API_KEY
         EVEROS_LLM__BASE_URL
+        EVEROS_LLM__USER_ID
+        EVEROS_LLM__REQUEST_ID
+        EVEROS_LLM__TIMEOUT
+        EVEROS_LLM__TEMPERATURE
+        EVEROS_LLM__MAX_TOKENS
+        EVEROS_LLM__ENABLE_THINKING
+        EVEROS_LLM__BIGMODEL_APP_KEY
+        EVEROS_LLM__BIGMODEL_APP_SECRET
+        EVEROS_LLM__BIGMODEL_SCENE_ID
+        EVEROS_LLM__KUNPENG_SERVICE_ID
+        EVEROS_LLM__KUNPENG_PRIVATE_KEY
+        EVEROS_LLM__KUNPENG_AGENT_TYPE
+        EVEROS_LLM__KUNPENG_USER_ID
     """
 
+    provider: Literal["openai", "company", "bigmodel", "kunpeng"] = "openai"
     model: str = "gpt-4o-mini"
     api_key: SecretStr | None = None
     base_url: str | None = None
+    user_id: str | None = None
+    request_id: str | None = None
+    timeout: float = 60.0
+    temperature: float = 0.0
+    max_tokens: int | None = None
+    enable_thinking: bool = False
+    bigmodel_app_key: str | None = None
+    bigmodel_app_secret: SecretStr | None = None
+    bigmodel_rsa_private_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "bigmodel_rsa_private_key",
+            "bigmodel_rsaPrivateKey",
+        ),
+    )
+    bigmodel_scene_id: str | None = None
+    bigmodel_stream: bool = False
+    kunpeng_service_id: str | None = None
+    kunpeng_private_key: SecretStr | None = None
+    kunpeng_agent_type: str | None = None
+    kunpeng_user_id: str | None = None
 
 
 class MultimodalSettings(BaseModel):
@@ -167,22 +210,48 @@ class EmbeddingSettings(BaseModel):
     defaults.
 
     Env binding:
+        EVEROS_EMBEDDING__PROVIDER
         EVEROS_EMBEDDING__MODEL
         EVEROS_EMBEDDING__API_KEY
         EVEROS_EMBEDDING__BASE_URL
+        EVEROS_EMBEDDING__REQUEST_ID
         EVEROS_EMBEDDING__TIMEOUT_SECONDS
         EVEROS_EMBEDDING__MAX_RETRIES
         EVEROS_EMBEDDING__BATCH_SIZE
         EVEROS_EMBEDDING__MAX_CONCURRENT
+        EVEROS_EMBEDDING__BIGMODEL_APP_KEY
+        EVEROS_EMBEDDING__BIGMODEL_APP_SECRET
+        EVEROS_EMBEDDING__BIGMODEL_SCENE_ID
+        EVEROS_EMBEDDING__KUNPENG_SERVICE_ID
+        EVEROS_EMBEDDING__KUNPENG_PRIVATE_KEY
+        EVEROS_EMBEDDING__KUNPENG_AGENT_TYPE
+        EVEROS_EMBEDDING__KUNPENG_USER_ID
     """
 
+    provider: Literal["openai", "bigmodel", "kunpeng"] = "openai"
     model: str | None = None
     api_key: SecretStr | None = None
     base_url: str | None = None
+    request_id: str | None = None
     timeout_seconds: float = Field(default=30.0, gt=0)
     max_retries: int = Field(default=3, ge=0)
     batch_size: int = Field(default=10, ge=1)
     max_concurrent: int = Field(default=5, ge=1)
+    bigmodel_app_key: str | None = None
+    bigmodel_app_secret: SecretStr | None = None
+    bigmodel_rsa_private_key: SecretStr | None = Field(
+        default=None,
+        validation_alias=AliasChoices(
+            "bigmodel_rsa_private_key",
+            "bigmodel_rsaPrivateKey",
+        ),
+    )
+    bigmodel_scene_id: str | None = None
+    bigmodel_embedding_format: str = "float"
+    kunpeng_service_id: str | None = None
+    kunpeng_private_key: SecretStr | None = None
+    kunpeng_agent_type: str | None = None
+    kunpeng_user_id: str | None = None
 
 
 class RerankSettings(BaseModel):
@@ -213,6 +282,11 @@ class RerankSettings(BaseModel):
     max_retries: int = Field(default=3, ge=0)
     batch_size: int = Field(default=10, ge=1)
     max_concurrent: int = Field(default=5, ge=1)
+
+
+class GitSettings(BaseModel):
+    auto_commit: bool = False
+    timeout_seconds: float = Field(default=10.0, gt=0.0)
 
 
 class BoundaryDetectionSettings(BaseModel):
@@ -248,6 +322,7 @@ class MemorizeSettings(BaseModel):
 
     mode: Literal["chat", "agent"] = "agent"
     session_lock_timeout_seconds: float = Field(default=360.0, gt=0)
+    auto_git_commit: bool | None = None
 
 
 class SearchSettings(BaseModel):
@@ -345,10 +420,15 @@ class Settings(BaseSettings):
     llm: LLMSettings = LLMSettings()
     embedding: EmbeddingSettings = EmbeddingSettings()
     rerank: RerankSettings = RerankSettings()
+    git: GitSettings = GitSettings()
     boundary_detection: BoundaryDetectionSettings = BoundaryDetectionSettings()
     memorize: MemorizeSettings = MemorizeSettings()
     search: SearchSettings = SearchSettings()
     multimodal: MultimodalSettings = MultimodalSettings()
+    tiktoken_cache_dir: Path | None = Field(
+        default=None,
+        validation_alias="TIKTOKEN_CACHE_DIR",
+    )
 
     model_config = SettingsConfigDict(
         env_prefix="EVEROS_",
@@ -400,4 +480,11 @@ def load_settings() -> Settings:
     Tests that monkeypatch environment variables must call
     ``cache_clear`` after each mutation to pick the new env up.
     """
-    return Settings()
+    settings = Settings()
+    if settings.memorize.auto_git_commit is not None:
+        settings.git.auto_commit = settings.memorize.auto_git_commit
+    if settings.tiktoken_cache_dir is not None:
+        os.environ["TIKTOKEN_CACHE_DIR"] = str(
+            settings.tiktoken_cache_dir.expanduser()
+        )
+    return settings

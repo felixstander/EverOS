@@ -35,6 +35,7 @@ from typing import TYPE_CHECKING
 from everalgo.rank import DEFAULT_RANK_CONFIG, RankConfig, arank
 from everalgo.types import Candidate, RankInput
 
+from everos.component.request_context import get_current_request_id
 from everos.component.utils.datetime import to_display_tz
 from everos.config import load_settings
 from everos.core.observability.logging import get_logger
@@ -151,7 +152,7 @@ class SearchManager:
     # ── Public entry ────────────────────────────────────────────────
 
     async def search(self, req: SearchRequest) -> SearchResponse:
-        request_id = gen_request_id()
+        request_id = get_current_request_id() or gen_request_id()
         # Compile filters first: a malformed `filters` payload is a user
         # input error (422) and should surface before the server-side
         # component guard (500). The two steps are independent.

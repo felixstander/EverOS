@@ -21,6 +21,7 @@ module cannot reach them. Control their level with ``RUST_LOG`` env.
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from typing import Any
 
@@ -55,6 +56,12 @@ def configure_logging(level: str = "INFO") -> None:
             ``getattr(logging, ..., INFO)``.
     """
     log_level = getattr(logging, level.upper(), logging.INFO)
+    log_format = os.getenv("EVEROS_LOG_FORMAT", "text").strip().lower()
+    renderer: Any
+    if log_format == "json":
+        renderer = structlog.processors.JSONRenderer(ensure_ascii=False)
+    else:
+        renderer = structlog.dev.ConsoleRenderer(colors=False)
 
     shared_processors: list[Any] = [
         structlog.contextvars.merge_contextvars,
@@ -84,7 +91,7 @@ def configure_logging(level: str = "INFO") -> None:
         foreign_pre_chain=shared_processors,
         processors=[
             structlog.stdlib.ProcessorFormatter.remove_processors_meta,
-            structlog.dev.ConsoleRenderer(),
+            renderer,
         ],
     )
 

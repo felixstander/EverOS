@@ -1,26 +1,28 @@
 """Process-wide LLM client accessor.
 
-Lazy singleton — first call reads settings and builds the algo LLM
-client; subsequent calls return the cached instance. Raises
-:class:`LLMNotConfiguredError` when no credentials are present so
-misconfiguration surfaces at app startup (via the LLM lifespan
-provider) instead of silently failing per-request downstream.
+Lazy singleton — first call reads settings and builds the provider
+selected by ``settings.llm.provider``. Subsequent calls return the
+cached instance. Raises :class:`LLMNotConfiguredError` when required
+fields are missing so misconfiguration surfaces at app startup instead
+of silently failing per-request downstream.
 """
 
 from __future__ import annotations
 
 from everalgo.llm import build_client
 from everalgo.llm.config import LLMConfig
-from everalgo.llm.protocols import LLMClient
 
 from everos.config import load_settings
 from everos.core.observability.logging import get_logger
+
+from .factory import build_llm_provider
+from .protocol import LLMClient
 
 logger = get_logger(__name__)
 
 
 class LLMNotConfiguredError(RuntimeError):
-    """Raised when ``settings.llm`` is missing ``api_key`` or ``base_url``."""
+    """Raised when ``settings.llm`` is missing required fields."""
 
 
 _llm_client: LLMClient | None = None
@@ -28,32 +30,40 @@ _multimodal_client: LLMClient | None = None
 
 
 def get_llm_client() -> LLMClient:
-    """Return the singleton algo LLM client.
+    """Return the singleton LLM client selected by ``settings.llm``.
+
+    Uses :func:`build_llm_provider` so the company provider can be
+    selected via ``EVEROS_LLM__PROVIDER=company``.
 
     Raises:
-        LLMNotConfiguredError: When ``settings.llm.api_key`` or
-            ``settings.llm.base_url`` is unset.
+        LLMNotConfiguredError: When required settings fields are unset.
     """
     global _llm_client
     if _llm_client is not None:
         return _llm_client
 
     llm_cfg = load_settings().llm
-    api_key = (
-        llm_cfg.api_key.get_secret_value() if llm_cfg.api_key is not None else None
-    )
-    if not api_key or not llm_cfg.base_url:
-        raise LLMNotConfiguredError(
-            "LLM is required; set EVEROS_LLM__API_KEY + EVEROS_LLM__BASE_URL"
+    if llm_cfg.provider == "openai":
+        api_key = (
+            llm_cfg.api_key.get_secret_value()
+            if llm_cfg.api_key is not None
+            else None
         )
-    _llm_client = build_client(
-        LLMConfig(
-            model=llm_cfg.model,
-            api_key=api_key,
-            base_url=llm_cfg.base_url,
-        )
-    )
-    logger.info("llm_client_built", model=llm_cfg.model)
+        if not api_key:
+            raise LLMNotConfiguredError(
+                "LLM api_key is not configured "
+                "(set EVEROS_LLM__API_KEY or [llm] api_key in user toml)"
+            )
+        if not llm_cfg.base_url:
+            raise LLMNotConfiguredError(
+                "LLM base_url is not configured "
+                "(set EVEROS_LLM__BASE_URL or [llm] base_url in user toml)"
+            )
+    try:
+        _llm_client = build_llm_provider(llm_cfg)
+    except ValueError as exc:
+        raise LLMNotConfiguredError(str(exc)) from exc
+    logger.info("llm_client_built", provider=llm_cfg.provider, model=llm_cfg.model)
     return _llm_client
 
 

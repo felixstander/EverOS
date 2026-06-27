@@ -1,0 +1,981 @@
+{
+  "version": "1.0.0",
+  "session_meta": {
+    "scene": "solo",
+    "scene_desc": {
+      "description": "车险续保客服对话"
+    },
+    "name": "车险续保报价与成交",
+    "description": "客户与AI车险续保专员围绕交强险、商业险、三者险、座位险、健康险等组合报价进行多轮价格博弈，最终成交",
+    "group_id": "insurance_renewal_user_car_owner_001",
+    "created_at": "2025-06-10T09:00:00Z",
+    "default_timezone": "Asia/Shanghai",
+    "user_details": {
+      "user_car_owner_001": {
+        "full_name": "王先生",
+        "role": "user",
+        "extra": {
+          "car_model": "大众帕萨特2018款",
+          "car_age_years": 6,
+          "driving_years": 12,
+          "last_year_claims": 1,
+          "budget": 6000,
+          "priority": "座位险、道路救援",
+          "concern": "价格上涨"
+        }
+      },
+      "agent_insurance_001": {
+        "full_name": "小保",
+        "role": "assistant",
+        "extra": {
+          "type": "insurance_renewal_agent"
+        }
+      }
+    },
+    "tags": [
+      "车险续保",
+      "报价博弈",
+      "保险组合",
+      "优惠券",
+      "成交"
+    ]
+  },
+  "conversation_list": [
+    {
+      "message_id": "msg_001",
+      "create_time": "2025-06-10T09:01:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "您好，我是您的车险续保专员小保，您的爱车交强险和商业险即将到期，今天给您做个续保方案，方便吗？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_002",
+      "create_time": "2025-06-10T09:02:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "方便，你先报个价吧。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_003",
+      "create_time": "2025-06-10T09:03:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "按您去年同等保障，今年报价：\n交强险：950元\n车损险：2800元\n第三者责任险：1200元\n车上人员责任险（座位险）：350元\n不计免赔险：420元\n道路救援服务：150元\n合计：5870元。无出险可再优惠，您看呢？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_004",
+      "create_time": "2025-06-10T09:04:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "今年怎么比去年贵了？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_005",
+      "create_time": "2025-06-10T09:05:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "今年三者险和车损险行业整体上调了5%到8%，另外您去年有一次出险记录，NCD系数上浮约150元。我已经尽量帮您压价了。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_006",
+      "create_time": "2025-06-10T09:06:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "去年出过一次险，今年折扣没了？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_007",
+      "create_time": "2025-06-10T09:07:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我们没有直接返现，但可以送您价值300元的洗车券包。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_008",
+      "create_time": "2025-06-10T09:08:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "那行，座位险升到10万吧。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_009",
+      "create_time": "2025-06-10T09:09:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我再送您一张200元加油券，相当于总保费再减200。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_010",
+      "create_time": "2025-06-10T09:10:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "你这个报价比我朋友买的贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_011",
+      "create_time": "2025-06-10T09:11:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我帮您再查一下有没有未使用的会员折扣，稍等。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_012",
+      "create_time": "2025-06-10T09:12:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "那行，座位险升到10万吧。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_013",
+      "create_time": "2025-06-10T09:13:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我再送您一张200元加油券，相当于总保费再减200。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_014",
+      "create_time": "2025-06-10T09:14:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "总价还能不能再便宜点？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_015",
+      "create_time": "2025-06-10T09:15:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我已经把能给的优惠都放进来了，再减就要砍保障了。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_016",
+      "create_time": "2025-06-10T09:16:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "赠品我不要，直接降价。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_017",
+      "create_time": "2025-06-10T09:17:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "可以分期付款，手续费我帮您免掉。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_018",
+      "create_time": "2025-06-10T09:18:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "你这个报价比我朋友买的贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_019",
+      "create_time": "2025-06-10T09:19:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我帮您再查一下有没有未使用的会员折扣，稍等。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_020",
+      "create_time": "2025-06-10T09:20:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "还是贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_021",
+      "create_time": "2025-06-10T09:21:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "座位险保额太低，家里人经常坐。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_022",
+      "create_time": "2025-06-10T09:22:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "您常载家人，建议加高座位险，这块保费弹性不大但赔付差距明显。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_023",
+      "create_time": "2025-06-10T09:23:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "保养券实用，可以。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_024",
+      "create_time": "2025-06-10T09:24:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "如果您今天付款，我再申请100元立减。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_025",
+      "create_time": "2025-06-10T09:25:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "车损险我不想要了，车开了六年。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_026",
+      "create_time": "2025-06-10T09:26:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "车损险确实会根据车龄折旧，但六年车如遇暴雨冰雹，维修费用仍然很高。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_027",
+      "create_time": "2025-06-10T09:27:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "200万三者还是留着吧，图个安心。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_028",
+      "create_time": "2025-06-10T09:28:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "你这个报价比我朋友买的贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_029",
+      "create_time": "2025-06-10T09:29:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我帮您再查一下有没有未使用的会员折扣，稍等。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_030",
+      "create_time": "2025-06-10T09:30:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "别家报价比你低300。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_031",
+      "create_time": "2025-06-10T09:31:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "可以分期付款，手续费我帮您免掉。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_032",
+      "create_time": "2025-06-10T09:32:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "车损险我不想要了，车开了六年。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_033",
+      "create_time": "2025-06-10T09:33:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "如果您驾驶经验丰富、停车环境安全，可以考虑降低保额，但不建议完全取消。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_034",
+      "create_time": "2025-06-10T09:34:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "赠品我不要，直接降价。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_035",
+      "create_time": "2025-06-10T09:35:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "我再对比一下别家。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_036",
+      "create_time": "2025-06-10T09:36:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "理解，您可以对比。我们这边出险后的服务响应和定损速度是优势。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_037",
+      "create_time": "2025-06-10T09:37:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "还是贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_038",
+      "create_time": "2025-06-10T09:38:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "如果您今天付款，我再申请100元立减。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_039",
+      "create_time": "2025-06-10T09:39:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "车损险我不想要了，车开了六年。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_040",
+      "create_time": "2025-06-10T09:40:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "车损险确实会根据车龄折旧，但六年车如遇暴雨冰雹，维修费用仍然很高。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_041",
+      "create_time": "2025-06-10T09:41:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "别家报价比你低300。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_042",
+      "create_time": "2025-06-10T09:42:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "如果您今天付款，我再申请100元立减。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_043",
+      "create_time": "2025-06-10T09:43:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "座位险保额太低，家里人经常坐。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_044",
+      "create_time": "2025-06-10T09:44:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "您常载家人，建议加高座位险，这块保费弹性不大但赔付差距明显。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_045",
+      "create_time": "2025-06-10T09:45:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "好的，我付款。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_046",
+      "create_time": "2025-06-10T09:46:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我再送您一张200元加油券，相当于总保费再减200。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_047",
+      "create_time": "2025-06-10T09:47:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "你这个报价比我朋友买的贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_048",
+      "create_time": "2025-06-10T09:48:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "您朋友的车型、出险记录和保额可能不同，我按您的情况重新核一次。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_049",
+      "create_time": "2025-06-10T09:49:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "我再考虑考虑。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_050",
+      "create_time": "2025-06-10T09:50:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "可以分期付款，手续费我帮您免掉。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_051",
+      "create_time": "2025-06-10T09:51:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "去年出过一次险，今年折扣没了？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_052",
+      "create_time": "2025-06-10T09:52:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我已经把能给的优惠都放进来了，再减就要砍保障了。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_053",
+      "create_time": "2025-06-10T09:53:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "还是贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_054",
+      "create_time": "2025-06-10T09:54:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我再送您一张200元加油券，相当于总保费再减200。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_055",
+      "create_time": "2025-06-10T09:55:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "我再对比一下别家。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_056",
+      "create_time": "2025-06-10T09:56:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "别家可能首年报价低，但第二年续保容易跳涨，我们费率更稳定。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_057",
+      "create_time": "2025-06-10T09:57:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "保养券实用，可以。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_058",
+      "create_time": "2025-06-10T09:58:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "你这个报价比我朋友买的贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_059",
+      "create_time": "2025-06-10T09:59:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我帮您再查一下有没有未使用的会员折扣，稍等。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_060",
+      "create_time": "2025-06-10T10:00:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "健康险也加上吧，不贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_061",
+      "create_time": "2025-06-10T10:01:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "可以分期付款，手续费我帮您免掉。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_062",
+      "create_time": "2025-06-10T10:02:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "座位险保额太低，家里人经常坐。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_063",
+      "create_time": "2025-06-10T10:03:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "您常载家人，建议加高座位险，这块保费弹性不大但赔付差距明显。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_064",
+      "create_time": "2025-06-10T10:04:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "好的，我付款。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_065",
+      "create_time": "2025-06-10T10:05:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "如果您今天付款，我再申请100元立减。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_066",
+      "create_time": "2025-06-10T10:06:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "你这个报价比我朋友买的贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_067",
+      "create_time": "2025-06-10T10:07:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我帮您再查一下有没有未使用的会员折扣，稍等。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_068",
+      "create_time": "2025-06-10T10:08:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "别家报价比你低300。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_069",
+      "create_time": "2025-06-10T10:09:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "洗车券6次、代驾券2次，您任选其一。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_070",
+      "create_time": "2025-06-10T10:10:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "总价还能不能再便宜点？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_071",
+      "create_time": "2025-06-10T10:11:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我可以把玻璃险和自燃险去掉，总价能降400，但保障会缩水。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_072",
+      "create_time": "2025-06-10T10:12:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "那行，座位险升到10万吧。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_073",
+      "create_time": "2025-06-10T10:13:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "我平时接送孩子，最看重座位险和道路救援。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_074",
+      "create_time": "2025-06-10T10:14:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "明白，那座位险给您升到每座10万，道路救援保留，再送一次免费拖车，您看行吗？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_075",
+      "create_time": "2025-06-10T10:15:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "行，玻璃险和自燃险不要了，省点钱。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_076",
+      "create_time": "2025-06-10T10:16:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "好的，去掉后总价降380元。最终方案：交强险950、车损2800、三者1200、座位险430、不计免赔420、健康险600，合计6400元，送加油券200、洗车6次、拖车1次。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_077",
+      "create_time": "2025-06-10T10:17:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "6400还是有点超预算，能6000吗？",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_078",
+      "create_time": "2025-06-10T10:18:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "我帮您申请一个老客户忠诚折扣，再减200，同时保留所有赠品，6200元。这真的是底价了。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_079",
+      "create_time": "2025-06-10T10:19:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "好吧，就6200，今天付款。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_080",
+      "create_time": "2025-06-10T10:20:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "好的，已为您生成保单，支付后30分钟内生效。感谢您选择我们！",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_081",
+      "create_time": "2025-06-10T10:21:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "这个方案已经是底价了。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_082",
+      "create_time": "2025-06-10T10:22:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "好的，我付款。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_083",
+      "create_time": "2025-06-10T10:23:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "您随时找我调整方案。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_084",
+      "create_time": "2025-06-10T10:24:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "行，就这样定吧。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_085",
+      "create_time": "2025-06-10T10:25:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "理解您的考虑。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_086",
+      "create_time": "2025-06-10T10:26:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "保养券实用，可以。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_087",
+      "create_time": "2025-06-10T10:27:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "您随时找我调整方案。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_088",
+      "create_time": "2025-06-10T10:28:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "行，就这样定吧。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_089",
+      "create_time": "2025-06-10T10:29:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "您随时找我调整方案。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_090",
+      "create_time": "2025-06-10T10:30:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "健康险也加上吧，不贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_091",
+      "create_time": "2025-06-10T10:31:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "赠品都是实打实的优惠。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_092",
+      "create_time": "2025-06-10T10:32:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "健康险也加上吧，不贵。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_093",
+      "create_time": "2025-06-10T10:33:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "理解您的考虑。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_094",
+      "create_time": "2025-06-10T10:34:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "好的，我付款。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_095",
+      "create_time": "2025-06-10T10:35:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "理解您的考虑。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_096",
+      "create_time": "2025-06-10T10:36:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "好的，我付款。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_097",
+      "create_time": "2025-06-10T10:37:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "赠品都是实打实的优惠。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_098",
+      "create_time": "2025-06-10T10:38:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "好的，我付款。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_099",
+      "create_time": "2025-06-10T10:39:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "赠品都是实打实的优惠。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_100",
+      "create_time": "2025-06-10T10:40:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "我再考虑考虑。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_101",
+      "create_time": "2025-06-10T10:41:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "赠品都是实打实的优惠。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_102",
+      "create_time": "2025-06-10T10:42:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "保养券实用，可以。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_103",
+      "create_time": "2025-06-10T10:43:00Z",
+      "sender": "agent_insurance_001",
+      "sender_name": "小保",
+      "type": "text",
+      "content": "这个方案已经是底价了。",
+      "refer_list": []
+    },
+    {
+      "message_id": "msg_104",
+      "create_time": "2025-06-10T10:44:00Z",
+      "sender": "user_car_owner_001",
+      "sender_name": "王先生",
+      "type": "text",
+      "content": "200万三者还是留着吧，图个安心。",
+      "refer_list": []
+    }
+  ]
+}

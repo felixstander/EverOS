@@ -12,9 +12,12 @@ from __future__ import annotations
 
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
+from everos.component.git_committer import commit_memory_files
+from everos.component.request_context import request_context
+from everos.config import load_settings
 from everos.core.errors import MultimodalError
 from everos.core.observability.tracing import gen_request_id
 from everos.service import memorize
@@ -143,13 +146,29 @@ class SuccessEnvelope[T](BaseModel):
 async def add_memory(
     req: Annotated[MemorizeAddRequest, ...],
     request: Request,
+    background_tasks: BackgroundTasks,
 ) -> SuccessEnvelope[AddResponseData]:
     """Add messages into the user-memory + agent-memory pipelines."""
     request_id = getattr(request.state, "request_id", None) or _gen_request_id()
     try:
-        result = await memorize(req.model_dump())
+        with request_context(request_id):
+            result = await memorize(req.model_dump())
     except MultimodalError as exc:
         raise HTTPException(status_code=415, detail=str(exc)) from exc
+
+    settings = load_settings()
+    if settings.git.auto_commit and result.extracted_md_paths:
+        background_tasks.add_task(
+            commit_memory_files,
+            result.extracted_md_paths,
+            app_id=req.app_id,
+            project_id=req.project_id,
+            session_id=req.session_id,
+            owner_id=_format_owner_id(req.messages),
+            user_name=_format_user_name(req.messages),
+            timeout_seconds=settings.git.timeout_seconds,
+        )
+
     return SuccessEnvelope(
         request_id=request_id,
         data=AddResponseData(
@@ -170,15 +189,16 @@ async def flush_memory(
     does not expose this endpoint.
     """
     request_id = getattr(request.state, "request_id", None) or _gen_request_id()
-    result = await memorize(
-        {
-            "session_id": req.session_id,
-            "app_id": req.app_id,
-            "project_id": req.project_id,
-            "messages": [],
-        },
-        is_final=True,
-    )
+    with request_context(request_id):
+        result = await memorize(
+            {
+                "session_id": req.session_id,
+                "app_id": req.app_id,
+                "project_id": req.project_id,
+                "messages": [],
+            },
+            is_final=True,
+        )
     # service's ``accumulated`` = nothing to flush (buffer was empty);
     # ``extracted`` = at least one cell carved out.
     status: Literal["extracted", "no_extraction"] = (
@@ -193,3 +213,13 @@ async def flush_memory(
 def _gen_request_id() -> str:
     """Fallback request id when no middleware set one."""
     return gen_request_id()
+
+
+def _format_owner_id(messages: list[MessageItemDTO]) -> str:
+    ids = [m.sender_id for m in messages if m.sender_id]
+    return "+".join(sorted(set(ids))) if ids else "unknown"
+
+
+def _format_user_name(messages: list[MessageItemDTO]) -> str:
+    names = [m.sender_name for m in messages if m.sender_name]
+    return "/".join(sorted(set(names))) if names else "unknown"

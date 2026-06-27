@@ -90,12 +90,19 @@ class MemoryRoot:
     """
 
     root: Path
+    _index_root: Path | None
 
-    def __init__(self, root: Path | str) -> None:
+    def __init__(
+        self, root: Path | str, index_root: Path | str | None = None
+    ) -> None:
         # ``frozen=True`` forbids attribute assignment, so go through
         # ``object.__setattr__`` to install the normalised Path field.
         resolved = Path(root).expanduser().resolve()
         object.__setattr__(self, "root", resolved)
+        resolved_index_root = (
+            Path(index_root).expanduser().resolve() if index_root is not None else None
+        )
+        object.__setattr__(self, "_index_root", resolved_index_root)
 
     @classmethod
     def default(cls) -> MemoryRoot:
@@ -107,7 +114,8 @@ class MemoryRoot:
         # Lazy import to keep this module dependency-free at import time.
         from everos.config import load_settings
 
-        return cls(load_settings().memory.root)
+        memory_settings = load_settings().memory
+        return cls(memory_settings.root, index_root=memory_settings.index_root)
 
     # ── User-visible (partitioned by app / project) ──────────────────────────
     #
@@ -141,8 +149,12 @@ class MemoryRoot:
 
     @property
     def index_dir(self) -> Path:
-        """``<root>/.index/`` — derived index root."""
-        return self.root / ".index"
+        """Derived index root.
+
+        Defaults to ``<root>/.index/``; can be moved away from memory-root via
+        ``[memory].index_root`` / ``EVEROS_MEMORY__INDEX_ROOT``.
+        """
+        return self._index_root or self.root / ".index"
 
     @property
     def lancedb_dir(self) -> Path:

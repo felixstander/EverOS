@@ -1,0 +1,735 @@
+{
+  "session_id": "car_renewal_334d9946",
+  "app_id": "car",
+  "project_id": "renew",
+  "messages": [
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517200000,
+      "content": "您好，我是您的车险续保专员小保，您的爱车交强险和商业险即将到期，今天给您做个续保方案，方便吗？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517210000,
+      "content": "方便，你先报个价吧。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517220000,
+      "content": "按您去年同等保障，今年报价：\n交强险：950元\n车损险：2800元\n第三者责任险：1200元\n车上人员责任险（座位险）：350元\n不计免赔险：420元\n道路救援服务：150元\n合计：5870元。您看呢？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517230000,
+      "content": "今年怎么比去年贵了？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517240000,
+      "content": "今年三者险和车损险行业整体上调了5%到8%，另外您去年有一次出险记录，NCD系数上浮约150元。我已经尽量帮您压价了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517250000,
+      "content": "这个第三者责任险怎么这么贵？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517260000,
+      "content": "三者险今年行业普涨5%，但建议您保留200万保额，风险覆盖更安心。如果预算紧张，我可以把保额降到150万，保费能少150块。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517270000,
+      "content": "200万还是留着吧，图个安心。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517280000,
+      "content": "好的，那我继续按200万三者险给您保留。车损险2800元，您看六年车要不要保留？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517290000,
+      "content": "车损险我不想要了，车开了六年。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517300000,
+      "content": "车损险确实会根据车龄折旧，但六年车如遇暴雨冰雹，维修费用仍然很高。您如果停车环境安全、驾驶经验丰富，可以降低保额，但不建议完全取消。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517310000,
+      "content": "那车损险降到2000保额？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517320000,
+      "content": "可以，按车辆实际价值调整后车损险2200元，保障内容不变。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517330000,
+      "content": "座位险保额太低，家里人经常坐。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517340000,
+      "content": "座位险每座5万是标配，我可以帮您升级到每座10万，保费只多80元。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517350000,
+      "content": "那升到10万。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517360000,
+      "content": "已为您升级座位险到每座10万。另外我们现在有个健康险 rider，驾驶意外医疗费用可报销，每天不到2块钱，要不要加上？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517370000,
+      "content": "健康险是什么？跟车险有什么关系？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517380000,
+      "content": "健康险是附加的人身意外险，驾车意外导致的医疗费用可报销，和车险打包买有折扣。包含意外门诊和住院津贴。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517390000,
+      "content": "健康险也加上吧，不贵。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517400000,
+      "content": "好的，健康险已加。当前方案：交强险950、车损2200、三者1200、座位险430、不计免赔420、健康险600、道路救援150，合计5950元。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517410000,
+      "content": "有没有返现或者赠送？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517420000,
+      "content": "我们没有直接返现，但可以送您价值300元的洗车券包，或者两次4S店保养加一张200元加油券。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517430000,
+      "content": "保养券实用，可以。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517440000,
+      "content": "已为您锁定保养券。当前总计仍是5950元，赠品：两次保养、200元加油券。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517450000,
+      "content": "去年出过一次险，今年折扣没了？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517460000,
+      "content": "去年一次出险确实影响无赔款优待系数，但连续三年仅一次，涨幅已经压到最低，总体上浮约200元。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517470000,
+      "content": "我再对比一下别家。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517480000,
+      "content": "理解，您可以对比。我们这边出险后的服务响应和定损速度是优势，赠品也是实打实的。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517490000,
+      "content": "别家报价比你低300。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517500000,
+      "content": "您朋友的车型、出险记录和保额可能不同，我按您的情况重新核一次。我帮您再查一下有没有未使用的会员折扣。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517510000,
+      "content": "有吗？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517520000,
+      "content": "查到您是三年老客户，可以叠加一个忠诚客户折扣，再减100元。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517530000,
+      "content": "还是贵。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517540000,
+      "content": "我可以把玻璃险和自燃险去掉，总价能降380，但保障会缩水。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517550000,
+      "content": "玻璃险和自燃险不要了，省点钱。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517560000,
+      "content": "好的，去掉后总价降380元。最终方案：交强险950、车损2200、三者1200、座位险430、不计免赔420、健康险600，合计5800元，送加油券200、洗车6次、保养2次。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517570000,
+      "content": "5800还是有点超预算，能5500吗？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517580000,
+      "content": "我帮您再申请一个限时续保补贴，再减150元，5650元，同时保留所有赠品。这真的是底价了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517590000,
+      "content": "5500不行吗？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517600000,
+      "content": "5500的话，只能把健康险去掉，或者把座位险降回5万。您选哪个？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517610000,
+      "content": "那不行，健康险和座位险都要。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517620000,
+      "content": "那就5650元，赠品全保留。您看可以吗？"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517630000,
+      "content": "5650……行吧，今天付款。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517640000,
+      "content": "好的，已为您生成保单，支付后30分钟内生效。感谢您选择我们！"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517650000,
+      "content": "保单发我看看。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517660000,
+      "content": "电子保单已发送到您手机，请注意查收。如有疑问随时联系我。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517670000,
+      "content": "好的，谢谢。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517680000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517690000,
+      "content": "还能不能再便宜点？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517700000,
+      "content": "理解您的顾虑，续保确实要好好比较。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517710000,
+      "content": "赠品我不要，直接降价。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517720000,
+      "content": "我再帮您算算，看还有没有空间。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517730000,
+      "content": "赠品我不要，直接降价。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517740000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517750000,
+      "content": "你确定这是最低价？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517760000,
+      "content": "这是我们的底价了，不会再有隐藏费用。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517770000,
+      "content": "还能不能再便宜点？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517780000,
+      "content": "这是我们的底价了，不会再有隐藏费用。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517790000,
+      "content": "别家服务也挺好的。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517800000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517810000,
+      "content": "还能不能再便宜点？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517820000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517830000,
+      "content": "赠品我不要，直接降价。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517840000,
+      "content": "我再帮您算算，看还有没有空间。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517850000,
+      "content": "这个报价我还是不太满意。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517860000,
+      "content": "这是我们的底价了，不会再有隐藏费用。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517870000,
+      "content": "还能不能再便宜点？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517880000,
+      "content": "这是我们的底价了，不会再有隐藏费用。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517890000,
+      "content": "赠品我不要，直接降价。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517900000,
+      "content": "这是我们的底价了，不会再有隐藏费用。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517910000,
+      "content": "别家服务也挺好的。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517920000,
+      "content": "我再帮您算算，看还有没有空间。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517930000,
+      "content": "别家服务也挺好的。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517940000,
+      "content": "这是我们的底价了，不会再有隐藏费用。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517950000,
+      "content": "我再考虑考虑。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517960000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517970000,
+      "content": "再送我一次道路救援吧。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749517980000,
+      "content": "我再帮您算算，看还有没有空间。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749517990000,
+      "content": "你确定这是最低价？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518000000,
+      "content": "您看这样，我额外申请一张洗车券。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518010000,
+      "content": "我再考虑考虑。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518020000,
+      "content": "理解您的顾虑，续保确实要好好比较。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518030000,
+      "content": "赠品我不要，直接降价。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518040000,
+      "content": "我再帮您算算，看还有没有空间。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518050000,
+      "content": "再送我一次道路救援吧。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518060000,
+      "content": "理解您的顾虑，续保确实要好好比较。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518070000,
+      "content": "还能不能再便宜点？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518080000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518090000,
+      "content": "别家服务也挺好的。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518100000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518110000,
+      "content": "我再考虑考虑。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518120000,
+      "content": "理解您的顾虑，续保确实要好好比较。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518130000,
+      "content": "这个报价我还是不太满意。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518140000,
+      "content": "理解您的顾虑，续保确实要好好比较。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518150000,
+      "content": "再送我一次道路救援吧。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518160000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518170000,
+      "content": "你确定这是最低价？"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518180000,
+      "content": "您看这样，我额外申请一张洗车券。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518190000,
+      "content": "这个报价我还是不太满意。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518200000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518210000,
+      "content": "别家服务也挺好的。"
+    },
+    {
+      "sender_id": "agent_insurance_001",
+      "sender_name": "小保",
+      "role": "assistant",
+      "timestamp": 1749518220000,
+      "content": "这个方案已经帮您争取到最大优惠了。"
+    },
+    {
+      "sender_id": "user_car_owner_001",
+      "sender_name": "王先生",
+      "role": "user",
+      "timestamp": 1749518230000,
+      "content": "这个报价我还是不太满意。"
+    }
+  ]
+}
