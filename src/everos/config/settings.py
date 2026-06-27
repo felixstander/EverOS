@@ -3,14 +3,13 @@
 Loaded by :func:`load_settings`. Source priority (later wins):
 
     1. ``config/default.toml`` (shipped values; lowest priority)
-    2. ``~/.everos/config.toml`` (user-level overrides; optional)
-    3. ``.env`` file in the working directory (secrets / machine-specific)
-    4. ``EVEROS_<SECTION>__<KEY>`` environment variables
-    5. Init args passed programmatically (highest priority)
+    2. ``<root>/everos.toml`` (user config; optional; ``<root>`` resolved by
+       :func:`resolve_root`)
+    3. ``EVEROS_<SECTION>__<KEY>`` environment variables
+    4. Init args passed programmatically (highest priority)
 
-The user-level toml path defaults to ``~/.everos/config.toml``. Override
-with the ``EVEROS_CONFIG_FILE`` environment variable. The file is
-optional — if it does not exist, the source is silently skipped.
+The memory root is resolved by :func:`resolve_root`:
+``explicit arg > EVEROS_ROOT env > ~/.everos``.
 
 The settings tree mirrors the TOML structure: ``settings.sqlite.busy_timeout_ms``
 maps to ``[sqlite].busy_timeout_ms`` and to ``EVEROS_SQLITE__BUSY_TIMEOUT_MS``.
@@ -29,7 +28,7 @@ from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AliasChoices, BaseModel, Field, SecretStr, field_validator
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field, SecretStr, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -38,22 +37,30 @@ from pydantic_settings import (
 )
 
 _DEFAULT_TOML_PATH = Path(__file__).parent / "default.toml"
-_USER_TOML_ENV_VAR = "EVEROS_CONFIG_FILE"
-_DEFAULT_USER_TOML_PATH = Path("~/.everos/config.toml").expanduser()
+_DEFAULT_ROOT = Path("~/.everos")
 
 
-def _resolve_user_toml_path() -> Path:
-    """Resolve the user-level ``config.toml`` path.
+def resolve_root(explicit: str | None = None) -> Path:
+    """Resolve the memory-root path.
 
-    Defaults to ``~/.everos/config.toml``; override with the
-    ``EVEROS_CONFIG_FILE`` environment variable.
+    Priority: explicit arg > EVEROS_ROOT env > ~/.everos default.
+
+    Args:
+        explicit: Caller-supplied path string (e.g. from ``--root`` CLI flag).
+
+    Returns:
+        Absolute resolved path to the memory root.
     """
-    override = os.environ.get(_USER_TOML_ENV_VAR)
-    return Path(override).expanduser() if override else _DEFAULT_USER_TOML_PATH
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    from_env = os.environ.get("EVEROS_ROOT")
+    if from_env:
+        return Path(from_env).expanduser().resolve()
+    return _DEFAULT_ROOT.expanduser().resolve()
 
 
 class MemorySettings(BaseModel):
-    """memory-root configuration."""
+    """Memory configuration."""
 
     root: Path = Path("~/.everos")
     index_root: Path | None = None
@@ -145,7 +152,7 @@ class LLMSettings(BaseModel):
     """
 
     provider: Literal["openai", "company", "bigmodel", "kunpeng"] = "openai"
-    model: str = "gpt-4o-mini"
+    model: str = "gpt-4.1-mini"
     api_key: SecretStr | None = None
     base_url: str | None = None
     user_id: str | None = None
@@ -260,8 +267,16 @@ class RerankSettings(BaseModel):
     Unlike LLM / embedding (single OpenAI-compatible shape), rerank API
     schemas differ between providers — DeepInfra uses ``POST {base_url}/
     {model}`` with a custom body, vLLM uses ``POST {base_url}/rerank``
-    with ``{model, query, documents}``. ``provider`` picks which client
-    implementation the factory builds.
+    with ``{model, query, documents}``, DashScope (Aliyun Bailian)
+    ``gte-rerank-v2`` uses ``POST {base_url}/api/v1/services/rerank/
+    text-rerank/text-rerank`` with a nested ``{model, input, parameters}``
+    body. ``provider`` picks which client implementation the factory builds.
+
+    ``provider`` defaults to ``None`` — the factory then infers it from
+    the ``base_url`` host (e.g. ``dashscope.aliyuncs.com`` → DashScope,
+    ``*.deepinfra.com`` → DeepInfra), falling back to ``"deepinfra"`` when
+    the host is unrecognized. Set ``provider`` explicitly to override the
+    inference (required for self-hosted ``vllm`` on an arbitrary host).
 
     Env binding:
         EVEROS_RERANK__PROVIDER
@@ -274,7 +289,7 @@ class RerankSettings(BaseModel):
         EVEROS_RERANK__MAX_CONCURRENT
     """
 
-    provider: Literal["deepinfra", "vllm"] = "deepinfra"
+    provider: Literal["deepinfra", "vllm", "dashscope"] | None = None
     model: str | None = None
     api_key: SecretStr | None = None
     base_url: str | None = None
@@ -323,6 +338,18 @@ class MemorizeSettings(BaseModel):
     mode: Literal["chat", "agent"] = "agent"
     session_lock_timeout_seconds: float = Field(default=360.0, gt=0)
     auto_git_commit: bool | None = None
+
+
+class ClusteringSettings(BaseModel):
+    """Geometry-clustering tunables.
+
+    Env binding:
+        EVEROS_CLUSTERING__THRESHOLD
+        EVEROS_CLUSTERING__TIME_WINDOW_DAYS
+    """
+
+    threshold: float = Field(default=0.65, gt=0, le=1)
+    time_window_days: float = Field(default=7.0, gt=0)
 
 
 class SearchSettings(BaseModel):
@@ -410,6 +437,25 @@ class LanceDBSettings(BaseModel):
     index_cache_size_bytes: int = 16 * 1024 * 1024
 
 
+class KnowledgeSearchSettings(BaseModel):
+    """``[knowledge.search]`` — retrieval tuning for the knowledge module."""
+
+    recall_n: int = 200
+    rerank_n: int = 50
+    mass_top_m: int = 50
+    lam: float = Field(0.1, alias="lambda")
+    top_k_cap: int = 100
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class KnowledgeSettings(BaseModel):
+    """``[knowledge]`` — knowledge module configuration."""
+
+    max_upload_bytes: int = 52_428_800  # 50 MiB
+    search: KnowledgeSearchSettings = KnowledgeSearchSettings()
+
+
 class Settings(BaseSettings):
     """Top-level application settings."""
 
@@ -423,21 +469,47 @@ class Settings(BaseSettings):
     git: GitSettings = GitSettings()
     boundary_detection: BoundaryDetectionSettings = BoundaryDetectionSettings()
     memorize: MemorizeSettings = MemorizeSettings()
+    clustering: ClusteringSettings = ClusteringSettings()
     search: SearchSettings = SearchSettings()
     multimodal: MultimodalSettings = MultimodalSettings()
     tiktoken_cache_dir: Path | None = Field(
         default=None,
         validation_alias="TIKTOKEN_CACHE_DIR",
     )
+    knowledge: KnowledgeSettings = KnowledgeSettings()
 
     model_config = SettingsConfigDict(
         env_prefix="EVEROS_",
         env_nested_delimiter="__",
-        env_file=".env",
-        env_file_encoding="utf-8",
         toml_file=_DEFAULT_TOML_PATH,
         extra="ignore",
     )
+
+    def __init__(self, *, _everos_root: Path | None = None, **kwargs: object) -> None:
+        """Initialise settings, optionally pinning the memory-root for testing.
+
+        Args:
+            _everos_root: Override the memory root used to locate
+                ``everos.toml``. Intended for tests only; pass ``None``
+                (the default) in production to use :func:`resolve_root`.
+            **kwargs: Forwarded verbatim to :class:`pydantic_settings.BaseSettings`.
+        """
+        if _everos_root is not None:
+            # Temporarily inject EVEROS_ROOT so that settings_customise_sources
+            # (a classmethod that cannot access instance state) picks it up via
+            # resolve_root().  We restore the original value after super().__init__
+            # returns to avoid leaking the override into the process environment.
+            _prev = os.environ.get("EVEROS_ROOT")
+            os.environ["EVEROS_ROOT"] = str(_everos_root)
+            try:
+                super().__init__(**kwargs)
+            finally:
+                if _prev is None:
+                    os.environ.pop("EVEROS_ROOT", None)
+                else:
+                    os.environ["EVEROS_ROOT"] = _prev
+        else:
+            super().__init__(**kwargs)
 
     @classmethod
     def settings_customise_sources(
@@ -448,26 +520,18 @@ class Settings(BaseSettings):
         dotenv_settings: PydanticBaseSettingsSource,
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
-        """Layer TOML sources between env / dotenv and the secret store.
-
-        Order (earlier wins in pydantic-settings):
-            init_args > env > .env > user_toml > default_toml > secrets
-
-        The user-level toml (default ``~/.everos/config.toml``) is only
-        registered when the file exists, so the source list stays tight.
-        """
+        """Source order: init_args > env_vars > everos.toml > default.toml."""
         sources: list[PydanticBaseSettingsSource] = [
             init_settings,
             env_settings,
-            dotenv_settings,
         ]
-        user_toml_path = _resolve_user_toml_path()
-        if user_toml_path.is_file():
+        # Attempt to load <root>/everos.toml if it exists.
+        everos_toml = resolve_root() / "everos.toml"
+        if everos_toml.is_file():
             sources.append(
-                TomlConfigSettingsSource(settings_cls, toml_file=user_toml_path)
+                TomlConfigSettingsSource(settings_cls, toml_file=everos_toml)
             )
-        sources.append(TomlConfigSettingsSource(settings_cls))
-        sources.append(file_secret_settings)
+        sources.append(TomlConfigSettingsSource(settings_cls))  # default.toml
         return tuple(sources)
 
 

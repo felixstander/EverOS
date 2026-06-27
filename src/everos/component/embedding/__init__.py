@@ -4,7 +4,8 @@
 Public surface:
 
 - :class:`EmbeddingProvider` — Protocol every provider satisfies.
-- :class:`EmbeddingError` — provider-side failure.
+- :class:`EmbeddingServiceError` — provider-side failure.
+- :class:`EmbeddingError` — backward-compat alias for ``EmbeddingServiceError``.
 - :class:`OpenAIEmbeddingProvider` — concrete provider for any
   OpenAI-protocol embeddings endpoint (DeepInfra, vLLM, OpenAI, …).
 - :class:`BigModelEmbeddingProvider` — concrete provider for BigModel
@@ -20,6 +21,8 @@ External usage::
     vec = await provider.embed("hello")
 """
 
+from everos.core.errors import EmbeddingServiceError as EmbeddingServiceError
+
 from .accessor import EmbeddingNotConfiguredError as EmbeddingNotConfiguredError
 from .accessor import get_embedder as get_embedder
 from .bigmodel_provider import BigModelEmbeddingProvider as BigModelEmbeddingProvider
@@ -34,6 +37,7 @@ __all__ = [
     "EmbeddingNotConfiguredError",
     "EmbeddingProvider",
     "BigModelEmbeddingProvider",
+    "EmbeddingServiceError",
     "KunpengEmbeddingProvider",
     "OpenAIEmbeddingProvider",
     "build_embedding_provider",

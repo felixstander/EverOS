@@ -11,7 +11,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException, Request
 
 from everos.component.request_context import request_context
-from everos.core.observability.tracing import gen_request_id
+from everos.entrypoints.api.utils import extract_request_id
 from everos.memory.search import FilterError, SearchRequest, SearchResponse
 from everos.service import search
 
@@ -21,7 +21,7 @@ router = APIRouter(prefix="/api/v1/memory", tags=["memory"])
 @router.post("/search", response_model=SearchResponse)
 async def post_search(req: SearchRequest, request: Request) -> SearchResponse:
     """Hybrid retrieval across the configured memory backends."""
-    request_id = getattr(request.state, "request_id", None) or gen_request_id()
+    request_id = extract_request_id(request)
     try:
         with request_context(request_id):
             return await search(req)

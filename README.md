@@ -1,6 +1,6 @@
 <div align="center" id="readme-top">
 
-![EverOS banner](https://github.com/EverMind-AI/EverOS/releases/download/v1.0.0/everos-readme-banner-optimized.jpg)
+![EverOS banner](https://github.com/user-attachments/assets/8e217d39-5d15-4c6c-9b54-3e83add4e0f2)
 
 <p align="center">
   <a href="https://x.com/evermind"><img src="https://img.shields.io/badge/EverMind-000000?labelColor=gray&style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
@@ -21,16 +21,11 @@
 
 <br>
 
-- [EverOS 1.0.0 Highlights](#everos-100-highlights)
-- [Why EverOS](#why-everos)
+- [Why Ever OS](#why-ever-os)
 - [Quick Start](#quick-start)
-- [Architecture At A Glance](#architecture-at-a-glance)
-- [Storage Layout](#storage-layout)
-- [Features](#features)
-- [Project Structure](#project-structure)
-- [Documentation](#documentation)
 - [Use Cases](#use-cases)
-- [Watch EverOS](#watch-everos)
+- [Documentation](#documentation)
+- [Star Us](#star-us)
 - [EverMind Ecosystems](#evermind-ecosystems)
 - [Contributing](#contributing)
 
@@ -39,122 +34,153 @@
 </details>
 
 
-## EverOS 1.0.0 Highlights
+## Why Ever OS
 
-> [!IMPORTANT]
->
-> **EverOS 1.0.0 is a major release for self-evolving memory.** It brings a
-> local-first runtime, Markdown as the source of truth, hybrid retrieval,
-> multimodal ingestion, user and agent memory scopes, and modular algorithms
-> through [EverAlgo](https://github.com/EverMind-AI/EverAlgo).
->
-> **Watch this repository** for the next wave of memory-system work, including
-> Wiki-style knowledge layers and Dreaming for deeper offline evolution.
+EverOS is a Python library and local-first memory runtime for agents and
+makers. It gives one portable memory layer across coding assistants, apps,
+devices, and workflows from day one. It stores conversations, files, and agent
+trajectories as readable Markdown, then syncs local SQLite and LanceDB indexes
+for fast retrieval and self-evolving reuse.
 
 <table>
 <tr>
-<td width="33%" valign="top">
-<strong>Markdown As Source Of Truth</strong><br>
-<br>
-All memory is persisted as <code>.md</code> files: readable, editable,
-grep-able, Git-versioned, and openable directly in Obsidian.
-</td>
-<td width="33%" valign="top">
-<strong>Local Three-Part Stack</strong><br>
-<br>
-Markdown + SQLite + LanceDB keep vectors, BM25, and scalar filters
-local. No MongoDB, Elasticsearch, or Redis required.
-</td>
-<td width="33%" valign="top">
-<strong>Dual-Track Memory</strong><br>
-<br>
-Agent memory (<code>cases</code> / <code>skills</code>) and user memory
-(<code>episodes</code> / <code>profile</code>) are extracted independently.
-</td>
+<th width="28%">Title</th>
+<th width="36%">EverOS</th>
+<th width="36%">Other Agent Memory Libraries</th>
 </tr>
 <tr>
-<td width="33%" valign="top">
-<strong>Multimodal Ingestion</strong><br>
-<br>
-Text, images, audio, documents, PDFs, HTML, and email are unified into
-searchable memory.
-</td>
-<td width="33%" valign="top">
-<strong>Self-Evolution</strong><br>
-<br>
-Common skills are extracted from real usage; repeated patterns become
-reusable workflows, no retraining required.
-</td>
-<td width="33%" valign="top">
-<strong>Orthogonal Retrieval</strong><br>
-<br>
-Search independently by <code>user_id</code>, <code>agent_id</code>,
-<code>app_id</code>, <code>project_id</code>, and <code>session_id</code>.
-</td>
+<td><strong>Markdown source of truth</strong></td>
+<td>✅ Canonical <code>.md</code> files that are readable, editable, diffable, and Git-versioned</td>
+<td>❌ Usually API, vector, graph, dashboard, or database state</td>
+</tr>
+<tr>
+<td><strong>Direct file editing</strong></td>
+<td>✅ Edit <code>.md</code> files; cascade watcher syncs</td>
+<td>❌ Usually SDK, API, dashboard, or backend update paths</td>
+</tr>
+<tr>
+<td><strong>Local three-part stack</strong></td>
+<td>✅ Markdown + SQLite + LanceDB; no MongoDB, Elasticsearch, or Redis required</td>
+<td>❌ Often depends on managed services, vector DBs, graph DBs, or server stacks</td>
+</tr>
+<tr>
+<td><strong>User + agent tracks</strong></td>
+<td>✅ User <code>episodes/profile</code> and agent <code>cases/skills</code> are separate first-class surfaces</td>
+<td>❌ Usually centered on chat history, profiles, entities, facts, or retrieval records</td>
+</tr>
+<tr>
+<td><strong>Orthogonal retrieval</strong></td>
+<td>✅ Search by <code>user_id</code>, <code>agent_id</code>, <code>app_id</code>, <code>project_id</code>, and <code>session_id</code></td>
+<td>❌ Usually app, namespace, tenant, thread, or graph scoped</td>
+</tr>
+<tr>
+<td><strong>Knowledge Wiki</strong></td>
+<td>✅ Editable, source-backed Markdown knowledge pages with taxonomy, CRUD APIs, and topic search</td>
+<td>❌ Usually separate from memory, trapped in a dashboard, or not tied back to source files</td>
+</tr>
+<tr>
+<td><strong>Reflection</strong></td>
+<td>✅ Offline memory evolution that merges episode clusters and refines profiles and skills between sessions</td>
+<td>❌ Usually retrieval-only memory with little background consolidation or long-horizon improvement</td>
 </tr>
 </table>
 
 <br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-
-## Why EverOS
-
-EverOS is an open-source Python framework for self-evolving long-term
-memory across agents and platforms. It gives makers one portable memory
-layer for every agent they use - Claude Code, Codex, OpenClaw, Hermes,
-and more - so context, decisions, files, and trajectories can follow the
-work instead of staying trapped in one tool.
-
-EverOS stores conversations, agent trajectories, and files as readable
-Markdown, then syncs local SQLite and LanceDB indexes for fast retrieval.
-Agents can reuse past cases and skills, improve from repeated workflows,
-and become more proactive over time.
-
-The system is built around three boundaries:
-
-1. **Memory content stays readable** - Markdown is the durable source of truth.
-2. **Runtime state stays local** - SQLite tracks state and LanceDB handles vector, BM25, and scalar-filter search.
-3. **Algorithms stay modular** - [EverAlgo](https://github.com/EverMind-AI/EverAlgo) owns memory algorithms; EverOS owns runtime, persistence, online flows, and offline evolution.
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
 
 ## Quick Start
 
-### 1. Install EverOS
+> Goal: play with the memory visualizer first, then start EverOS, write one
+> real memory, and search it back.
+
+### 0. Prerequisites
+
+- Python 3.12+
+- No API keys are needed for `everos demo`.
+- To run the real server-backed memory flow, create two provider keys before
+  `everos init`:
+
+| Capability | Provider | Used for | Fill these `.env` slots |
+| --- | --- | --- | --- |
+| Chat + multimodal | [OpenRouter](https://openrouter.ai/) | `LLM` / `MULTIMODAL` | `EVEROS_LLM__API_KEY`, `EVEROS_MULTIMODAL__API_KEY` |
+| Embedding + rerank | [DeepInfra](https://deepinfra.com/) | `EMBEDDING` / `RERANK` | `EVEROS_EMBEDDING__API_KEY`, `EVEROS_RERANK__API_KEY` |
+
+You can use other OpenAI-compatible providers by changing the matching
+`*__BASE_URL` fields in `.env`.
+
+### 1. Install
 
 ```bash
 uv pip install everos
 # or: pip install everos
 ```
 
-### 2. Initialize Configuration
+### 2. Play With The Demo
 
-Generate a starter `.env` file, then fill the API key fields shown in
-the generated comments.
+Run this before configuring API keys or starting the server:
+
+```bash
+everos demo
+```
+
+The command asks for one memory and one recall question, then opens a
+full-screen terminal UI. This is an educational visualizer: it is hardcoded,
+local to the CLI, and does not connect to the EverOS server. Its job is to make
+the memory lifecycle visible: conversation -> memory sphere -> recall -> source
+proof -> confetti. See [docs/everos-demo.md](docs/everos-demo.md) for the demo
+scope and TUI source layout.
+
+The sphere moves through ingest, extraction, indexing, recall, source reveal,
+and a confetti burst after the first memory lands. Press `r` to replay and `q`
+to quit.
+
+<p align="center">
+  <img src="https://gist.githubusercontent.com/cyfyifanchen/afa2cf40bf138a3ec96d917e8f2791a2/raw/d4ce82a6ddd7b3ebaf221e4825af993aeca5a7ce/everos-demo-tui-animation.svg" alt="Animated EverOS demo preview showing the memory sphere moving through recall and confetti states" width="720">
+</p>
+
+For the looping showroom view used in README media, run:
+
+```bash
+everos demo --cinematic
+```
+
+If your shell is not interactive, or you want a copyable preview, use:
+
+```bash
+everos demo --plain
+```
+
+### 3. Configure
+
+Generate a starter `.env` file, then fill the four API key slots shown in the
+generated comments. With the default setup, paste your OpenRouter key into the
+`LLM` / `MULTIMODAL` slots and your DeepInfra key into the `EMBEDDING` /
+`RERANK` slots.
 
 ```bash
 everos init
+# or, from a source checkout:
+cp .env.example .env
 ```
 
 `everos init` writes `./.env` by default. Use `everos init --xdg` to
 write `${XDG_CONFIG_HOME:-~/.config}/everos/.env` instead.
 
-### 3. Start The Server
+### 4. Start EverOS
 
 ```bash
-everos --help
 everos server start
+```
+
+Keep the server running, then open a second terminal and check it:
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+Expected response:
+
+```json
+{"status":"ok"}
 ```
 
 `everos server start` searches for `.env` in this order: `--env-file <path>` →
@@ -163,8 +189,72 @@ The endpoint stack is OpenAI-protocol compatible (OpenAI / OpenRouter / vLLM /
 Ollama / DeepInfra) - override `*__BASE_URL` in the generated `.env` to point
 at any of them.
 
-For a step-by-step walkthrough (add a conversation, flush, search, then
-read the markdown), see [QUICKSTART.md](QUICKSTART.md).
+Now make the demo real. In the second terminal, run:
+
+```bash
+everos demo --live
+```
+
+Live demo mode connects to the running server and performs the real
+`/health` -> `/api/v1/memory/add` -> `/api/v1/memory/flush` ->
+`/api/v1/memory/search` flow before opening the same memory sphere UI. Use
+`--server-url <url>` if your server is not on `http://127.0.0.1:8000`.
+
+### 5. Try Your First Memory
+
+Add a tiny conversation:
+
+```bash
+TS=$(($(date +%s)*1000))
+
+curl -X POST http://127.0.0.1:8000/api/v1/memory/add \
+  -H 'Content-Type: application/json' \
+  -d "{
+    \"session_id\": \"demo-001\",
+    \"app_id\": \"default\",
+    \"project_id\": \"default\",
+    \"messages\": [
+      {\"sender_id\": \"alice\", \"role\": \"user\", \"timestamp\": $TS, \"content\": \"I love climbing in Yosemite every spring.\"},
+      {\"sender_id\": \"alice\", \"role\": \"user\", \"timestamp\": $((TS+10000)), \"content\": \"My favorite coffee shop is Blue Bottle in SOMA.\"}
+    ]
+  }"
+```
+
+Force extraction for the local demo:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/memory/flush \
+  -H 'Content-Type: application/json' \
+  -d '{"session_id":"demo-001","app_id":"default","project_id":"default"}'
+```
+
+Search it back:
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/memory/search \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "user_id": "alice",
+    "app_id": "default",
+    "project_id": "default",
+    "query": "Where do I like to climb?",
+    "top_k": 5
+  }'
+```
+
+You should see the Yosemite memory in the response. If the result is empty on
+the first try, wait a moment and retry; Markdown is written synchronously, while
+the local index catches up in the background.
+
+> [!TIP]
+> **First memory unlocked.**
+> You just gave EverOS a fact, flushed it into durable Markdown-backed memory,
+> and searched it back through the local index. That is the core loop.
+> Want to see the source of truth? Open `~/.everos` and inspect the generated
+> Markdown files.
+
+For annotated responses and the Markdown files EverOS creates, see
+[QUICKSTART.md](QUICKSTART.md).
 
 ### Optional: Ingest Multimodal Files
 
@@ -202,7 +292,8 @@ git clone https://github.com/EverMind-AI/EverOS.git
 cd EverOS
 uv sync                              # creates ./.venv and installs deps
 source .venv/bin/activate            # or prefix commands with `uv run`
-everos init                          # fill the four API key slots in .env (two distinct keys)
+everos demo --plain                  # try the local educational demo; no API keys needed
+everos init                          # paste OpenRouter + DeepInfra keys into .env
 
 everos --help
 make test
@@ -215,125 +306,11 @@ make test
 
 </div>
 
-## Architecture At A Glance
-
-```
-┌───────────────────────────────────────────────┐
-│  entrypoints/  (CLI + HTTP API)                │  presentation
-├───────────────────────────────────────────────┤
-│  service/      (use cases: memorize/retrieve)  │  application
-├───────────────────────────────────────────────┤
-│  memory/       (extract + search + cascade)    │  domain
-├───────────────────────────────────────────────┤
-│  infra/        (markdown / sqlite / lancedb)   │  infrastructure
-└───────────────────────────────────────────────┘
-        ↑                    ↑
-   component/            core/
-   (LLM/Embedding)       (observability/lifespan)
-```
-
-DDD 5 layers, single-direction dependency. See [docs/architecture.md](docs/architecture.md).
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-## Storage Layout
-
-```
-~/.everos/
-├── default_app/                  # app_id  ("default" → "default_app" on disk)
-│   └── default_project/          # project_id ("default" → "default_project")
-│       ├── users/<user_id>/
-│       │   ├── user.md           # profile
-│       │   ├── episodes/         # daily-log episodes (visible)
-│       │   ├── .atomic_facts/    # nested facts (dotfile-hidden)
-│       │   └── .foresights/      # predictive memory (dotfile-hidden)
-│       └── agents/<agent_id>/
-│           ├── agent.md
-│           ├── .cases/           # one task case per entry
-│           └── skills/           # named procedural memories
-├── .index/                       # derived indexes (rebuildable from md)
-│   ├── sqlite/system.db          # state + queue + audit
-│   └── lancedb/*.lance/          # vector + BM25 + scalar
-└── .tmp/                         # transient working files
-```
-
-Open any `<app>/<project>/users/<user_id>/` folder in Obsidian — your
-agent's brain is just files. The dotfile directories (`.atomic_facts/`,
-`.foresights/`, `.cases/`) stay hidden by default so the visible folder
-is the user-facing memory surface, while extracted derivatives sit
-quietly alongside.
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-## Features
-
-- **Hybrid retrieval**: BM25 + cosine vector ANN + scalar filters, backed by LanceDB
-- **Cascade index sync**: edit a `.md` → file watcher → entry-level diff → LanceDB sync, sub-second
-- **Multi-source extraction**: conversations / agent trajectories / file knowledge
-- **Dual-track memory**: user-track (Episodes / Profiles) + agent-track (Cases / Skills)
-- **Async-first**: full asyncio, single event loop
-- **Multi-modal**: text + small image / audio inline; large media via S3/OSS reference
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-## Project Structure
-
-```
-everos/                        # repo root
-├── src/everos/                # main package (src layout)
-│   ├── entrypoints/           # cli + api
-│   ├── service/               # use case orchestration
-│   ├── memory/                # domain: extract + search + cascade + prompt_slots
-│   ├── infra/                 # storage: markdown + lancedb + sqlite
-│   ├── component/             # cross-cutting: llm / embedding / config / utils
-│   ├── core/                  # runtime: observability / lifespan / context
-│   └── config/                # configuration data + Settings schema
-├── tests/                     # unit / integration / golden / fixtures
-├── docs/                      # design docs
-└── .claude/                   # team-shared rules + skills (auto-loaded by Claude Code)
-```
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-## Documentation
-
-- [docs/overview.md](docs/overview.md) — Project overview & vision
-- [docs/architecture.md](docs/architecture.md) — DDD layered architecture & dependency rules
-- [docs/engineering.md](docs/engineering.md) — Engineering & dev-efficiency infrastructure (CI / tooling / Claude Code)
-- [docs/use-cases.md](docs/use-cases.md) — Full use-case gallery and integration examples
-- [docs/migration-to-1.0.0.md](docs/migration-to-1.0.0.md) — Legacy API and infrastructure migration notes
-- [CHANGELOG.md](CHANGELOG.md) — Release notes
-- [CONTRIBUTING.md](CONTRIBUTING.md) — How to contribute
-- [.claude/rules/](.claude/rules/) — Detailed coding conventions (auto-loaded by Claude Code)
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-
 ## Use Cases
+
+Now that you have had your first successful EverOS moment, explore what people
+are building with persistent memory across agents, apps, and community
+integrations.
 
 Use cases show what persistent memory makes possible in real products and
 workflows. Some examples are packaged in this repository; others point to
@@ -588,7 +565,7 @@ A context-native AI wearable that listens to everyday life and converts conversa
 
 #### Legacy OpenClaw Agent Memory
 
-Archived pre-1.0.0 plugin reference. New integrations should use the EverOS 1.0.0 API.
+Archived pre-1.0.0 plugin reference. New integrations should use the current EverOS API.
 
 [Learn more](docs/migration-to-1.0.0.md)
 
@@ -662,15 +639,28 @@ Explore stored entities and relationships in a graph interface. Frontend demo; b
 
 </div>
 
-## Watch EverOS
+## Documentation
 
-EverOS 1.0.0 is the first release of a larger memory-system roadmap.
-Watch this repository for upcoming work on Wiki-style memory, Dreaming,
-deeper offline evolution, benchmark releases, and more real-world agent
-integrations.
+- [docs/everos-demo.md](docs/everos-demo.md) — Demo scope and TUI source layout
+- [docs/how-memory-works.md](docs/how-memory-works.md) — Markdown, SQLite, LanceDB, and recall flow
+- [docs/use-cases.md](docs/use-cases.md) — Full use-case gallery and integration examples
+- [docs/engineering.md](docs/engineering.md) — Contributor engineering reference: build, test, CI, conventions
+- [docs/migration-to-1.0.0.md](docs/migration-to-1.0.0.md) — Legacy API migration notes
+- [CHANGELOG.md](CHANGELOG.md) — Release notes
+- [CONTRIBUTING.md](CONTRIBUTING.md) — How to contribute
 
-If EverOS is useful to your agent stack, starring the repo helps more
-builders discover it.
+<br>
+<div align="right">
+
+[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
+
+</div>
+
+## Star Us
+
+If EverOS is useful to your agent stack, please star the repo. It helps more
+builders discover the project and gives the memory ecosystem a stronger signal
+to keep improving.
 
 ### Star History
 
@@ -692,7 +682,7 @@ EverMind is an open-source ecosystem for long-term memory, self-evolving agents,
 <th colspan="2">EverMind Open-Source Ecosystem</th>
 </tr>
 <tr>
-<td><strong>Core Memory Architecture</strong></td>
+<td><strong>Memory Runtime</strong></td>
 <td><a href="https://github.com/EverMind-AI/EverOS">EverOS</a> - the local memory operating system and research-backed runtime for agent and user memory.</td>
 </tr>
 <tr>
@@ -700,7 +690,7 @@ EverMind is an open-source ecosystem for long-term memory, self-evolving agents,
 <td><a href="https://github.com/EverMind-AI/EverAlgo">EverAlgo</a> - stateless extraction, ranking, parsing, and memory operators that power EverOS.</td>
 </tr>
 <tr>
-<td><strong>Alternative Architecture</strong></td>
+<td><strong>Hypergraph Memory</strong></td>
 <td><a href="https://github.com/EverMind-AI/HyperMem">HyperMem</a> - hypergraph memory for long-term conversations, with its own benchmark-backed topic -> episode -> fact retrieval method.</td>
 </tr>
 <tr>
@@ -734,7 +724,7 @@ Together, these repositories form EverMind's research-to-runtime stack: new memo
 
 ## Contributing
 
-Contributions are welcome across the whole repository: architecture methods, benchmark coverage, use-case examples, documentation, and bug fixes. Browse [Issues](https://github.com/EverMind-AI/EverOS/issues) to find a good entry point, then open a PR when you are ready.
+Contributions are welcome across the whole repository: memory methods, benchmark coverage, use-case examples, documentation, and bug fixes. Browse [Issues](https://github.com/EverMind-AI/EverOS/issues) to find a good entry point, then open a PR when you are ready.
 
 <br>
 

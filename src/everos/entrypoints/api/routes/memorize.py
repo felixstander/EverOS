@@ -10,6 +10,7 @@ server-side and does not expose this endpoint).
 
 from __future__ import annotations
 
+import re
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
@@ -19,25 +20,42 @@ from everos.component.git_committer import commit_memory_files
 from everos.component.request_context import request_context
 from everos.config import load_settings
 from everos.core.errors import MultimodalError
-from everos.core.observability.tracing import gen_request_id
+from everos.entrypoints.api.utils import extract_request_id
 from everos.service import memorize
 
 router = APIRouter(prefix="/api/v1/memory", tags=["memory"])
 
 
 # ── Path-safe identifier ────────────────────────────────────────────────────
-# ``app_id`` / ``project_id`` become directory segments under the memory
-# root, so they must reject ``.`` and ``..`` (path traversal). The basic
-# character whitelist is enforced via ``pattern`` (pydantic_core uses the
-# Rust regex engine, which does NOT support lookaround), and the two
-# reserved tokens are filtered out with a follow-up ``AfterValidator``.
-_PATH_SAFE_CHARSET = r"^[a-zA-Z0-9_.-]+$"
+# ``app_id`` / ``project_id`` / ``sender_id`` all become directory segments
+# under the memory root (``sender_id`` flows through to ``owner_id`` and is
+# joined into the daily-log write path), so they must reject ``.`` and ``..``
+# (path traversal). The basic character whitelist is enforced via ``pattern``
+# (pydantic_core uses the Rust regex engine, which does NOT support
+# lookaround), and the two reserved tokens are filtered out with a follow-up
+# ``AfterValidator``.
+#
+# ``@`` and ``+`` are admitted so real-world ids survive (email-style
+# ``user@example.com``, plus-addressing ``user+tag``); both are legal,
+# non-separator filename chars on every target filesystem (incl. NTFS, whose
+# reserved set is ``< > : " / \ | ? *``). The genuinely path-dangerous chars
+# (``/`` ``\`` NUL) stay out of the whitelist, and ``.``/``..`` stay blocked
+# by the token filter; the markdown writer's ``_ensure_within_root`` is the
+# final backstop regardless.
+_PATH_SAFE_CHARSET = r"^[a-zA-Z0-9_.@+-]+$"
 _PATH_TRAVERSAL_TOKENS = frozenset({".", ".."})
+
+
+_PATH_SAFE_RE = re.compile(_PATH_SAFE_CHARSET)
 
 
 def _reject_path_traversal(value: str) -> str:
     if value in _PATH_TRAVERSAL_TOKENS:
         raise ValueError("'.' and '..' are reserved (path traversal)")
+    if not _PATH_SAFE_RE.match(value):
+        raise ValueError(
+            "Only alphanumerics, underscore, dot, hyphen, @, and + are allowed"
+        )
     return value
 
 
@@ -73,7 +91,15 @@ class ContentItemDTO(BaseModel):
 
 
 class MessageItemDTO(BaseModel):
-    sender_id: str = Field(..., min_length=1)
+    # ``sender_id`` becomes ``owner_id`` and then a directory segment on the
+    # episode write path, so it carries the same path-safety guard as
+    # ``app_id`` / ``project_id`` (charset whitelist + ``.``/``..`` rejection).
+    sender_id: PathSafeId = Field(
+        ...,
+        min_length=1,
+        max_length=128,
+        pattern=_PATH_SAFE_CHARSET,
+    )
     sender_name: str | None = None
     role: Literal["user", "assistant", "tool"]
     timestamp: int = Field(
@@ -149,7 +175,7 @@ async def add_memory(
     background_tasks: BackgroundTasks,
 ) -> SuccessEnvelope[AddResponseData]:
     """Add messages into the user-memory + agent-memory pipelines."""
-    request_id = getattr(request.state, "request_id", None) or _gen_request_id()
+    request_id = extract_request_id(request)
     try:
         with request_context(request_id):
             result = await memorize(req.model_dump())
@@ -188,7 +214,7 @@ async def flush_memory(
     [OSS-only] — cloud edition decides boundary timing server-side and
     does not expose this endpoint.
     """
-    request_id = getattr(request.state, "request_id", None) or _gen_request_id()
+    request_id = extract_request_id(request)
     with request_context(request_id):
         result = await memorize(
             {
@@ -208,12 +234,6 @@ async def flush_memory(
         request_id=request_id,
         data=FlushResponseData(status=status),
     )
-
-
-def _gen_request_id() -> str:
-    """Fallback request id when no middleware set one."""
-    return gen_request_id()
-
 
 def _format_owner_id(messages: list[MessageItemDTO]) -> str:
     ids = [m.sender_id for m in messages if m.sender_id]

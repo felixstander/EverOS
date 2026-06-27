@@ -29,7 +29,7 @@ def _patch_settings(
     cfg = Settings(
         llm=llm
         or LLMSettings(
-            model="gpt-4o-mini",
+            model="gpt-4.1-mini",
             api_key=SecretStr(api_key) if api_key is not None else None,
             base_url=base_url,
         ),

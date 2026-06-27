@@ -1,6 +1,6 @@
 <div align="center" id="readme-top">
 
-![EverOS banner](https://github.com/EverMind-AI/EverOS/releases/download/v1.0.0/everos-readme-banner-optimized.jpg)
+![EverOS banner](https://github.com/user-attachments/assets/8e217d39-5d15-4c6c-9b54-3e83add4e0f2)
 
 <p align="center">
   <a href="https://x.com/evermind"><img src="https://img.shields.io/badge/EverMind-000000?labelColor=gray&style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
@@ -21,16 +21,11 @@
 
 <br>
 
-- [EverOS 1.0.0 亮点](#everos-100-亮点)
 - [为什么选择 EverOS](#为什么选择-everos)
 - [快速开始](#快速开始)
-- [架构概览](#架构概览)
-- [存储布局](#存储布局)
-- [功能](#功能)
-- [项目结构](#项目结构)
-- [文档](#文档)
 - [使用场景](#使用场景)
-- [关注 EverOS](#关注-everos)
+- [文档](#文档)
+- [Star 支持](#star-支持)
 - [EverMind 生态](#evermind-生态)
 - [参与贡献](#参与贡献)
 
@@ -39,113 +34,170 @@
 </details>
 
 
-## EverOS 1.0.0 亮点
+## 为什么选择 EverOS
 
-> [!IMPORTANT]
->
-> **EverOS 1.0.0 是面向自进化记忆的一次重要发布。** 它带来了
-> local-first 运行时、Markdown 作为 source of truth、混合检索、
-> 多模态摄取、用户记忆与 Agent 记忆作用域，以及由
-> [EverAlgo](https://github.com/EverMind-AI/EverAlgo) 支撑的模块化算法。
->
-> **欢迎 Watch 这个仓库。** 下一阶段我们会继续推进记忆系统方法，
-> 包括 Wiki 式知识层和用于更深层离线进化的 Dreaming。
+EverOS 是面向 agents 和 makers 的 Python library 与 local-first memory
+runtime。它从 day one 开始就提供一层可携带的记忆层，让记忆穿过 coding
+assistants、apps、devices 和 workflows。它会把 conversations、files 和
+agent trajectories 保存为可读 Markdown，并同步本地 SQLite 与 LanceDB
+索引，用于快速检索和自进化复用。
 
 <table>
 <tr>
-<td width="33%" valign="top">
-<strong>Markdown As Source Of Truth</strong><br>
-<br>
-所有记忆持久化为 <code>.md</code> 文件：可读、可改、可 grep、可 Git 版本化，也可直接用 Obsidian 打开。
-</td>
-<td width="33%" valign="top">
-<strong>Local Three-Part Stack</strong><br>
-<br>
-Markdown + SQLite + LanceDB 在本地完成向量、BM25 和标量过滤检索，无需 MongoDB、Elasticsearch 或 Redis。
-</td>
-<td width="33%" valign="top">
-<strong>Dual-Track Memory</strong><br>
-<br>
-Agent 记忆（<code>cases</code> / <code>skills</code>）与用户记忆（<code>episodes</code> / <code>profile</code>）独立提取，互不污染。
-</td>
+<th width="28%">Title</th>
+<th width="36%">EverOS</th>
+<th width="36%">Other Agent Memory Libraries</th>
 </tr>
 <tr>
-<td width="33%" valign="top">
-<strong>Multimodal Ingestion</strong><br>
-<br>
-文本、图像、音频、文档、PDF、HTML 和邮件统一抽取为可检索的记忆形态。
-</td>
-<td width="33%" valign="top">
-<strong>Self-Evolution</strong><br>
-<br>
-从真实使用经验中自动抽取共性 skills，重复模式沉淀为可复用流程，无需重训。
-</td>
-<td width="33%" valign="top">
-<strong>Orthogonal Retrieval</strong><br>
-<br>
-按 <code>user_id</code>、<code>agent_id</code>、<code>app_id</code>、<code>project_id</code> 和 <code>session_id</code> 五维独立检索。
-</td>
+<td><strong>Markdown source of truth</strong></td>
+<td>✅ 标准 <code>.md</code> 文件：可读、可编辑、可 diff、可 Git 版本化</td>
+<td>❌ 通常是 API、vector、graph、dashboard 或 database state</td>
+</tr>
+<tr>
+<td><strong>直接文件编辑</strong></td>
+<td>✅ 编辑 <code>.md</code>；cascade watcher 同步</td>
+<td>❌ 通常需要 SDK、API、dashboard 或 backend update path</td>
+</tr>
+<tr>
+<td><strong>本地三件套</strong></td>
+<td>✅ Markdown + SQLite + LanceDB；不需要 MongoDB、Elasticsearch 或 Redis</td>
+<td>❌ 常依赖 managed service、vector DB、graph DB 或 server stack</td>
+</tr>
+<tr>
+<td><strong>用户 + Agent 双轨</strong></td>
+<td>✅ 用户 <code>episodes/profile</code> 与 Agent <code>cases/skills</code> 是分离的一等记忆表面</td>
+<td>❌ 通常围绕 chat history、profiles、entities、facts 或 retrieval records</td>
+</tr>
+<tr>
+<td><strong>正交检索作用域</strong></td>
+<td>✅ 按 <code>user_id</code>、<code>agent_id</code>、<code>app_id</code>、<code>project_id</code> 和 <code>session_id</code> 检索</td>
+<td>❌ 通常按 app、namespace、tenant、thread 或 graph 来组织</td>
+</tr>
+<tr>
+<td><strong>Knowledge Wiki</strong></td>
+<td>✅ 可编辑、可溯源的 Markdown 知识页，支持 taxonomy、CRUD APIs 和 topic search</td>
+<td>❌ 通常和 memory 分离，被锁在 dashboard 里，或者无法回溯到源文件</td>
+</tr>
+<tr>
+<td><strong>Reflection</strong></td>
+<td>✅ 离线记忆进化：在 session 之间合并 episode clusters，并持续改进 profiles 和 skills</td>
+<td>❌ 通常只是 retrieval-only memory，缺少后台 consolidation 和长周期改进</td>
 </tr>
 </table>
 
 <br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-
-## 为什么选择 EverOS
-
-EverOS 是一个开源 Python 框架，用来构建**跨 Agent、跨平台的自进化长期记忆**。
-它为 maker 提供一层可携带的统一记忆层，适用于他们使用的每一个 Agent：
-Claude Code、Codex、OpenClaw、Hermes 等等。这样，上下文、决策、文件和
-Agent 轨迹可以跟着工作流走，而不是被锁在某一个工具里。
-
-EverOS 会把对话、Agent 轨迹和文件保存为可读 Markdown，并同步本地 SQLite
-和 LanceDB 索引，以便快速检索。Agent 可以复用过去的 cases 和 skills，从重复
-工作流中自我改进，并逐渐变得更加主动。
-
-系统围绕三个边界设计：
-
-1. **记忆内容保持可读** - Markdown 是长期、耐用的 source of truth。
-2. **运行时状态保持本地** - SQLite 跟踪状态；LanceDB 处理向量、BM25 和结构化过滤搜索。
-3. **算法保持模块化** - [EverAlgo](https://github.com/EverMind-AI/EverAlgo) 负责记忆算法；EverOS 负责运行时、持久化、在线流程和离线进化。
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
 
 ## 快速开始
 
-### 1. 安装 EverOS
+> 目标：先体验 memory visualizer，然后启动 EverOS，写入一条真实记忆，
+> 再把它搜索回来。
+
+### 0. 前置条件
+
+- Python 3.12+
+- `everos demo` 不需要 API keys。
+- 如果要运行真正的 server-backed memory flow，中文默认推荐先在
+  [阿里云百炼控制台](https://bailian.console.aliyun.com/) 创建一个
+  DashScope API Key：
+
+| 能力 | 默认 Provider | 用途 | 填入这些 `.env` 字段 |
+| --- | --- | --- | --- |
+| Chat / extraction | [阿里云百炼 / DashScope](https://bailian.console.aliyun.com/) | `LLM` | `EVEROS_LLM__API_KEY` |
+| Embedding | [阿里云百炼 / DashScope](https://bailian.console.aliyun.com/) | `EMBEDDING` | `EVEROS_EMBEDDING__API_KEY` |
+| Re-rank | [阿里云百炼 / DashScope](https://bailian.console.aliyun.com/) | `RERANK` | `EVEROS_RERANK__API_KEY` |
+
+同一个 DashScope API Key 可以填到这三个 slot。多模态文件摄取仍通过
+`EVEROS_MULTIMODAL__*` 单独配置；如果只跑下面的文本记忆闭环，不需要先配置它。
+
+### 1. 安装
 
 ```bash
 uv pip install everos
 # or: pip install everos
 ```
 
-### 2. 初始化配置
+### 2. 体验 Demo
 
-生成一个 starter `.env` 文件，然后根据生成的注释填入 API key 字段。
+在配置 API keys 或启动 server 之前，先运行：
+
+```bash
+everos demo
+```
+
+这个命令会询问一条记忆和一个召回问题，然后打开一个全屏 terminal UI。
+这是一个 educational visualizer：它是 hardcoded 的，只在 CLI 本地运行，
+不会连接 EverOS server。它的作用是把 memory lifecycle 变成可感知的过程：
+conversation -> memory sphere -> recall -> source proof -> confetti。Demo
+范围和 TUI 代码结构见 [docs/everos-demo.md](docs/everos-demo.md)。
+
+Sphere 会经历 ingest、extraction、indexing、recall、source reveal，
+并在第一条记忆落地后进入 confetti successful moment。按 `r` 可以 replay，
+按 `q` 可以退出。
+
+<p align="center">
+  <img src="https://gist.githubusercontent.com/cyfyifanchen/afa2cf40bf138a3ec96d917e8f2791a2/raw/d4ce82a6ddd7b3ebaf221e4825af993aeca5a7ce/everos-demo-tui-animation.svg" alt="Animated EverOS demo preview showing the memory sphere moving through recall and confetti states" width="720">
+</p>
+
+README 媒体使用的循环 showroom view 可以这样运行：
+
+```bash
+everos demo --cinematic
+```
+
+如果 shell 不是 interactive，或者你只想看一个可复制的静态预览：
+
+```bash
+everos demo --plain
+```
+
+### 3. 配置
+
+生成一个 starter `.env` 文件，然后根据生成的注释填入对应的 API key 字段。
+中文 quick start 默认推荐使用
+[阿里云百炼控制台](https://bailian.console.aliyun.com/) 的 DashScope API Key
+配置 `LLM` / `EMBEDDING` / `RERANK` 三个核心能力。
 
 ```bash
 everos init
+# or, from a source checkout:
+cp .env.example .env
 ```
 
 `everos init` 默认写入 `./.env`。也可以使用 `everos init --xdg`
 写入 `${XDG_CONFIG_HOME:-~/.config}/everos/.env`。
 
-### 3. 启动服务
+百炼三件套示例：
+
+```env
+EVEROS_LLM__MODEL=qwen-plus
+EVEROS_LLM__API_KEY=<DASHSCOPE_API_KEY>
+EVEROS_LLM__BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+
+EVEROS_EMBEDDING__MODEL=text-embedding-v4
+EVEROS_EMBEDDING__API_KEY=<DASHSCOPE_API_KEY>
+EVEROS_EMBEDDING__BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
+
+EVEROS_RERANK__MODEL=gte-rerank-v2
+EVEROS_RERANK__API_KEY=<DASHSCOPE_API_KEY>
+EVEROS_RERANK__BASE_URL=https://dashscope.aliyuncs.com
+```
+
+### 4. 启动 EverOS
 
 ```bash
-everos --help
 everos server start
+```
+
+保持服务运行，然后打开第二个 terminal 检查：
+
+```bash
+curl http://127.0.0.1:8000/health
+```
+
+预期响应：
+
+```json
+{"status":"ok"}
 ```
 
 `everos server start` 会按以下顺序查找 `.env`：`--env-file <path>` →
@@ -154,8 +206,69 @@ everos server start
 vLLM / Ollama / DeepInfra）。你可以覆盖生成的 `.env` 中的 `*__BASE_URL`
 来指向任意这些模型服务。
 
-完整 walkthrough（添加对话、flush、search，然后读取 Markdown）见
-[QUICKSTART.md](QUICKSTART.md)。
+现在可以把 demo 跑成真实 server flow。在第二个 terminal 里运行：
+
+```bash
+everos demo --live
+```
+
+Live demo mode 会连接正在运行的 server，并在打开同一个 memory sphere UI
+之前真实执行 `/health` -> `/api/v1/memory/add` -> `/api/v1/memory/flush` ->
+`/api/v1/memory/search`。如果 server 不在 `http://127.0.0.1:8000`，可以使用
+`--server-url <url>`。
+
+### 5. 试写第一条记忆
+
+添加一个很小的 conversation：
+
+```bash
+TS=$(($(date +%s)*1000))
+
+curl -X POST http://127.0.0.1:8000/api/v1/memory/add \
+  -H 'Content-Type: application/json' \
+  -d "{
+    \"session_id\": \"demo-001\",
+    \"app_id\": \"default\",
+    \"project_id\": \"default\",
+    \"messages\": [
+      {\"sender_id\": \"alice\", \"role\": \"user\", \"timestamp\": $TS, \"content\": \"I love climbing in Yosemite every spring.\"},
+      {\"sender_id\": \"alice\", \"role\": \"user\", \"timestamp\": $((TS+10000)), \"content\": \"My favorite coffee shop is Blue Bottle in SOMA.\"}
+    ]
+  }"
+```
+
+为了本地 demo，手动触发一次 extraction：
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/memory/flush \
+  -H 'Content-Type: application/json' \
+  -d '{"session_id":"demo-001","app_id":"default","project_id":"default"}'
+```
+
+再把这条记忆搜索回来：
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/memory/search \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "user_id": "alice",
+    "app_id": "default",
+    "project_id": "default",
+    "query": "Where do I like to climb?",
+    "top_k": 5
+  }'
+```
+
+响应里应该能看到 Yosemite 相关记忆。如果第一次搜索为空，稍等片刻再试；
+Markdown 会同步写入，本地索引会在后台追上。
+
+> [!TIP]
+> **第一条记忆已经写入。**
+> 你刚刚把一个事实交给 EverOS，把它整理进可持久化的 Markdown-backed memory，
+> 并通过本地索引把它搜索回来。这就是 EverOS 的核心闭环。
+> 想看看 source of truth？打开 `~/.everos`，直接检查生成的 Markdown 文件。
+
+带完整响应和 Markdown 文件说明的 walkthrough 见 [QUICKSTART.md](QUICKSTART.md)。
 
 ### 可选：摄取多模态文件
 
@@ -190,7 +303,8 @@ git clone https://github.com/EverMind-AI/EverOS.git
 cd EverOS
 uv sync                              # creates ./.venv and installs deps
 source .venv/bin/activate            # or prefix commands with `uv run`
-everos init                          # fill the four API key slots in .env (two distinct keys)
+everos demo --plain                  # 先体验本地 educational demo；不需要 API keys
+everos init                          # 把百炼 DashScope API Key 填进 .env
 
 everos --help
 make test
@@ -203,124 +317,10 @@ make test
 
 </div>
 
-## 架构概览
-
-```
-┌───────────────────────────────────────────────┐
-│  entrypoints/  (CLI + HTTP API)                │  presentation
-├───────────────────────────────────────────────┤
-│  service/      (use cases: memorize/retrieve)  │  application
-├───────────────────────────────────────────────┤
-│  memory/       (extract + search + cascade)    │  domain
-├───────────────────────────────────────────────┤
-│  infra/        (markdown / sqlite / lancedb)   │  infrastructure
-└───────────────────────────────────────────────┘
-        ↑                    ↑
-   component/            core/
-   (LLM/Embedding)       (observability/lifespan)
-```
-
-DDD 5 层架构，单向依赖。详见 [docs/architecture.md](docs/architecture.md)。
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-## 存储布局
-
-```
-~/.everos/
-├── default_app/                  # app_id  ("default" → "default_app" on disk)
-│   └── default_project/          # project_id ("default" → "default_project")
-│       ├── users/<user_id>/
-│       │   ├── user.md           # profile
-│       │   ├── episodes/         # daily-log episodes (visible)
-│       │   ├── .atomic_facts/    # nested facts (dotfile-hidden)
-│       │   └── .foresights/      # predictive memory (dotfile-hidden)
-│       └── agents/<agent_id>/
-│           ├── agent.md
-│           ├── .cases/           # one task case per entry
-│           └── skills/           # named procedural memories
-├── .index/                       # derived indexes (rebuildable from md)
-│   ├── sqlite/system.db          # state + queue + audit
-│   └── lancedb/*.lance/          # vector + BM25 + scalar
-└── .tmp/                         # transient working files
-```
-
-在 Obsidian 中打开任意 `<app>/<project>/users/<user_id>/` 文件夹即可。
-你的 Agent 大脑本质上就是一组文件。dotfile 目录（`.atomic_facts/`、
-`.foresights/`、`.cases/`）默认保持隐藏，因此可见文件夹仍然是面向用户的
-记忆表面，而提取出的衍生信息则安静地放在旁边。
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-## 功能
-
-- **混合检索**: BM25 + vector（HNSW/IVF-PQ）+ scalar filter，在 LanceDB 中完成单次查询
-- **级联索引同步**: 编辑 `.md` → file watcher → entry-level diff → LanceDB sync，亚秒级同步
-- **多源提取**: conversations / agent trajectories / file knowledge
-- **双轨记忆**: user-track（Episodes / Profiles）+ agent-track（Cases / Skills）
-- **异步优先**: 完整 asyncio，单一 event loop
-- **多模态**: text + 小图片 / audio inline；大媒体通过 S3/OSS reference
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-## 项目结构
-
-```
-everos/                        # repo root
-├── src/everos/                # main package (src layout)
-│   ├── entrypoints/           # cli + api
-│   ├── service/               # use case orchestration
-│   ├── memory/                # domain: extract + search + cascade + prompt_slots
-│   ├── infra/                 # storage: markdown + lancedb + sqlite
-│   ├── component/             # cross-cutting: llm / embedding / config / utils
-│   ├── core/                  # runtime: observability / lifespan / context
-│   └── config/                # configuration data + Settings schema
-├── tests/                     # unit / integration / golden / fixtures
-├── docs/                      # design docs
-└── .claude/                   # team-shared rules + skills (auto-loaded by Claude Code)
-```
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-## 文档
-
-- [docs/overview.md](docs/overview.md) - 项目概览与愿景
-- [docs/architecture.md](docs/architecture.md) - DDD 分层架构与依赖规则
-- [docs/engineering.md](docs/engineering.md) - 工程与开发效率基础设施（CI / tooling / Claude Code）
-- [docs/use-cases.md](docs/use-cases.md) - 完整使用场景 gallery 和集成示例
-- [docs/migration-to-1.0.0.md](docs/migration-to-1.0.0.md) - Legacy API 与基础设施迁移说明
-- [CHANGELOG.md](CHANGELOG.md) - 发布记录
-- [CONTRIBUTING.md](CONTRIBUTING.md) - 如何贡献
-- [.claude/rules/](.claude/rules/) - 详细代码规范（Claude Code 会自动加载）
-
-<br>
-<div align="right">
-
-[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
-
-</div>
-
-
 ## 使用场景
+
+现在你已经完成了第一个成功的 EverOS moment，可以继续看看大家如何把持久记忆
+用在 agents、apps 和社区集成里。
 
 这些使用场景展示了持久记忆可以在真实产品和工作流中带来什么能力。
 有些示例已经打包在本仓库中，另一些则指向外部 demo 或集成，你可以研究并复用。
@@ -574,7 +574,7 @@ MCO 为你的主 Agent 配备一个 agent team，让它们可以一起处理复�
 
 #### Legacy OpenClaw Agent 记忆
 
-已归档的 pre-1.0.0 plugin reference。新的集成应使用 EverOS 1.0.0 API。
+已归档的 pre-1.0.0 plugin reference。新的集成应使用当前 EverOS API。
 
 [了解更多](docs/migration-to-1.0.0.md)
 
@@ -648,14 +648,27 @@ Claude Code 的持久记忆插件。自动保存并回忆过去 coding sessions 
 
 </div>
 
-## 关注 EverOS
+## 文档
 
-EverOS 1.0.0 是更大规模记忆系统路线图的第一个发布版本。Watch 这个仓库，
-即可持续关注 Wiki 式记忆、Dreaming、更深入的离线进化、benchmark releases，
-以及更多真实 Agent 集成。
+- [docs/everos-demo.md](docs/everos-demo.md) - Demo 范围与 TUI 源码布局
+- [docs/how-memory-works.md](docs/how-memory-works.md) - Markdown、SQLite、LanceDB 与 recall flow
+- [docs/use-cases.md](docs/use-cases.md) - 完整使用场景 gallery 和集成示例
+- [docs/engineering.md](docs/engineering.md) - 贡献者工程参考:构建、测试、CI 与规范
+- [docs/migration-to-1.0.0.md](docs/migration-to-1.0.0.md) - Legacy API 迁移说明
+- [CHANGELOG.md](CHANGELOG.md) - 发布记录
+- [CONTRIBUTING.md](CONTRIBUTING.md) - 如何贡献
 
-如果 EverOS 对你的 Agent stack 有帮助，Star 这个仓库也会帮助更多 builders
-发现它。
+<br>
+<div align="right">
+
+[![](https://img.shields.io/badge/-Back_to_top-gray?style=flat-square)](#readme-top)
+
+</div>
+
+## Star 支持
+
+如果 EverOS 对你的 Agent stack 有帮助，请 Star 这个仓库。它会帮助更多
+builders 发现这个项目，也会给 memory ecosystem 一个更强的信号，让它持续改进。
 
 ### Star 趋势
 
@@ -677,15 +690,15 @@ EverMind 是一个面向长期记忆、自进化 Agent 和记忆评测的开源�
 <th colspan="2">EverMind 开源生态</th>
 </tr>
 <tr>
-<td><strong>核心记忆架构</strong></td>
-<td><a href="https://github.com/EverMind-AI/EverOS">EverOS</a> - 本地记忆操作系统，以及有研究支撑的 Agent 和用户记忆运行时。</td>
+<td><strong>Memory Runtime</strong></td>
+<td><a href="https://github.com/EverMind-AI/EverOS">EverOS</a> - 本地记忆操作系统，以及有研究支撑的 Agent 和用户记忆 runtime。</td>
 </tr>
 <tr>
 <td><strong>算法引擎</strong></td>
 <td><a href="https://github.com/EverMind-AI/EverAlgo">EverAlgo</a> - stateless extraction、ranking、parsing 和 memory operators，为 EverOS 提供算法能力。</td>
 </tr>
 <tr>
-<td><strong>替代架构</strong></td>
+<td><strong>Hypergraph Memory</strong></td>
 <td><a href="https://github.com/EverMind-AI/HyperMem">HyperMem</a> - 面向长期对话的 hypergraph memory，拥有独立的 benchmark-backed topic -> episode -> fact 检索方法。</td>
 </tr>
 <tr>
@@ -706,8 +719,8 @@ EverMind 是一个面向长期记忆、自进化 Agent 和记忆评测的开源�
 </tr>
 </table>
 
-这些仓库共同构成 EverMind 的 research-to-runtime stack：新的记忆方法、可复用算法、
-benchmark evidence，以及可落地的 Agent 集成。
+这些仓库共同构成 EverMind 的 research-to-runtime stack：新的记忆方法、
+可复用算法、benchmark evidence，以及可落地的 Agent 集成。
 
 <br>
 <div align="right">
