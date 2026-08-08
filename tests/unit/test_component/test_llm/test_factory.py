@@ -9,6 +9,7 @@ from everos.component.llm import build_llm_provider
 from everos.component.llm.bigmodel_provider import BigModelProvider
 from everos.component.llm.kunpeng_provider import KunpengProvider
 from everos.component.llm.openai_provider import OpenAIProvider
+from everos.component.model_timing import TimedLLMClient
 from everos.config.settings import LLMSettings
 
 
@@ -33,7 +34,8 @@ def test_raises_when_base_url_missing() -> None:
 def test_builds_openai_provider() -> None:
     s = LLMSettings(model="m", api_key=SecretStr("k"), base_url="https://x")
     p = build_llm_provider(s)
-    assert isinstance(p, OpenAIProvider)
+    assert isinstance(p, TimedLLMClient)
+    assert isinstance(p.__wrapped__, OpenAIProvider)
 
 
 def test_builds_bigmodel_provider_without_base_url_or_api_key() -> None:
@@ -48,7 +50,8 @@ def test_builds_bigmodel_provider_without_base_url_or_api_key() -> None:
         bigmodel_scene_id="0",
     )
     p = build_llm_provider(s)
-    assert isinstance(p, BigModelProvider)
+    assert isinstance(p, TimedLLMClient)
+    assert isinstance(p.__wrapped__, BigModelProvider)
 
 
 def test_builds_kunpeng_provider_without_base_url_or_api_key() -> None:
@@ -63,4 +66,5 @@ def test_builds_kunpeng_provider_without_base_url_or_api_key() -> None:
         kunpeng_user_id="user",
     )
     p = build_llm_provider(s)
-    assert isinstance(p, KunpengProvider)
+    assert isinstance(p, TimedLLMClient)
+    assert isinstance(p.__wrapped__, KunpengProvider)

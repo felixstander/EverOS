@@ -23,6 +23,7 @@ from everos.config import load_settings
 from everos.entrypoints.api.app import create_app
 from everos.infra.persistence.lancedb import lancedb_manager
 from everos.service import (
+    CreateDocumentResult,
     DocumentDetail,
     DocumentListResult,
     DocumentNotFoundError,
@@ -213,6 +214,86 @@ async def test_search_422_query_too_long(client: AsyncClient) -> None:
     resp = await client.post(
         "/api/v1/knowledge/search",
         json={"query": "x" * 2001},
+    )
+    assert resp.status_code == 422
+
+
+# ── POST /analysis ───────────────────────────────────────────────────────────
+
+
+async def test_create_analysis_document_success(client: AsyncClient) -> None:
+    """Structured deal analysis maps to service and returns create envelope."""
+    result = CreateDocumentResult(
+        doc_id="d_aabbccddee01",
+        category_id="transaction_success",
+        topic_count=7,
+        source_name="case-001",
+        md_path="/tmp/knowledge/transaction_success/case",
+        original_file_path=None,
+    )
+
+    with patch(
+        f"{_ROUTE_MOD}.create_analysis_document",
+        new_callable=AsyncMock,
+        return_value=result,
+    ) as mock_create:
+        resp = await client.post(
+            "/api/v1/knowledge/analysis",
+            json={
+                "case_id": "case-001",
+                "outcome": "success",
+                "summary": "客户接受续保方案并完成支付。",
+                "customer_profile": {"intent": "续保"},
+                "deal_factors": [
+                    {
+                        "factor": "回应价格异议",
+                        "evidence": "客户接受了保障解释。",
+                        "impact": "positive",
+                    }
+                ],
+                "turning_points": [
+                    {
+                        "time": "00:08:32",
+                        "event": "客户询问支付方式",
+                        "reason": "优惠截止时间促成决策",
+                    }
+                ],
+                "evidence_quotes": [
+                    {
+                        "speaker": "customer",
+                        "text": "价格比去年高了一点。",
+                        "time": "00:04:10",
+                        "channel": "phone",
+                    }
+                ],
+                "analysis_report_markdown": "# 分析报告\n\n客户最终成交。\n",
+                "app_id": "sales",
+                "project_id": "renewal",
+            },
+        )
+
+    assert resp.status_code == 201
+    body = resp.json()
+    assert body["data"]["doc_id"] == "d_aabbccddee01"
+    assert body["data"]["category_id"] == "transaction_success"
+    kwargs = mock_create.await_args.kwargs
+    assert kwargs["case_id"] == "case-001"
+    assert kwargs["outcome"] == "success"
+    assert kwargs["deal_factors"][0].factor == "回应价格异议"
+    assert kwargs["analysis_report_markdown"].startswith("# 分析报告")
+
+
+async def test_create_analysis_document_rejects_invalid_outcome(
+    client: AsyncClient,
+) -> None:
+    """Outcome is constrained to success/failure."""
+    resp = await client.post(
+        "/api/v1/knowledge/analysis",
+        json={
+            "case_id": "case-001",
+            "outcome": "pending",
+            "summary": "客户还在考虑。",
+        },
     )
     assert resp.status_code == 422
 

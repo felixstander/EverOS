@@ -59,6 +59,41 @@ def test_env_var_overrides_everos_toml(
     assert s.sqlite.busy_timeout_ms == 9999
 
 
+def test_dotenv_overrides_everos_toml(tmp_path: Path) -> None:
+    """.env in cwd is loaded above <root>/everos.toml."""
+    root = tmp_path / "myroot"
+    root.mkdir()
+    (root / "everos.toml").write_text(
+        "[llm]\napi_key = \"toml-key\"\nbase_url = \"https://toml.example/v1\"\n",
+        encoding="utf-8",
+    )
+    (tmp_path / ".env").write_text(
+        "EVEROS_LLM__API_KEY=dotenv-key\n"
+        "EVEROS_LLM__BASE_URL=https://dotenv.example/v1\n",
+        encoding="utf-8",
+    )
+
+    s = Settings(_everos_root=root)
+
+    assert s.llm.api_key is not None
+    assert s.llm.api_key.get_secret_value() == "dotenv-key"
+    assert s.llm.base_url == "https://dotenv.example/v1"
+
+
+def test_env_var_overrides_dotenv(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Real process env vars beat values loaded from .env."""
+    Path(".env").write_text(
+        "EVEROS_LLM__API_KEY=dotenv-key\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("EVEROS_LLM__API_KEY", "process-key")
+
+    s = Settings()
+
+    assert s.llm.api_key is not None
+    assert s.llm.api_key.get_secret_value() == "process-key"
+
+
 def test_no_everos_toml_uses_defaults_only(tmp_path: Path) -> None:
     """Missing everos.toml is not an error — falls back to defaults."""
     s = Settings(_everos_root=tmp_path)

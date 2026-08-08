@@ -27,6 +27,8 @@ profile in a follow-up turn (each cluster gets re-evaluated on every
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from everalgo.types import MemCell as AlgoMemCell
 from everalgo.types import Profile as AlgoProfile
 from everalgo.user_memory import ProfileExtractor
@@ -46,8 +48,10 @@ from everos.infra.persistence.markdown import (
 from everos.infra.persistence.sqlite import cluster_repo, memcell_repo
 from everos.memory._partition_locks import get_partition_lock
 from everos.memory.events import ProfileClusterUpdated
+from everos.memory.prompt_slots import PromptLoader
 
 logger = get_logger(__name__)
+_CONFIG_ROOT = Path(__file__).resolve().parents[2] / "config"
 
 PROFILE_EXTRACTION_INTERVAL = 1
 """Opensource parity: re-extract on every Nth clustered memcell.
@@ -166,8 +170,17 @@ async def extract_user_profile(
         # 5. Run the LLM extractor — INIT (no prior) or UPDATE (existing).
         old_profile = _to_algo_profile(existing[0]) if existing else None
         extractor = ProfileExtractor(llm=get_llm_client())
+        prompt = _resolve_profile_prompt(
+            event,
+            target="profile_extract_update"
+            if old_profile is not None
+            else "profile_extract_init",
+        )
         new_profile = await extractor.aextract(
-            algo_memcells, sender_id=event.owner_id, old_profile=old_profile
+            algo_memcells,
+            sender_id=event.owner_id,
+            old_profile=old_profile,
+            prompt=prompt,
         )
 
         # 6. Write the fresh profile back to users/<user_id>/user.md.
@@ -201,6 +214,24 @@ def _to_algo_profile(fm: UserProfileFrontmatter) -> AlgoProfile:
             "implicit_traits": list(fm.implicit_traits),
         }
     )
+
+
+def _resolve_profile_prompt(
+    event: ProfileClusterUpdated, *, target: str
+) -> str | None:
+    """Resolve a runtime prompt override for profile extraction."""
+    loader = PromptLoader(_CONFIG_ROOT)
+    slot = loader.resolve_slot(
+        target=target,
+        sender_id=event.owner_id,
+        app_id=event.app_id,
+        project_id=event.project_id,
+    )
+    if slot:
+        prompt = loader.load(slot)
+        if prompt is not None:
+            return prompt
+    return loader.load(target) or loader.load("profile_extract")
 
 
 async def _persist_profile(

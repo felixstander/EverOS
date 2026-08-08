@@ -39,6 +39,7 @@ class OpenAIProvider:
         timeout: Per-request timeout in seconds.
         temperature: Default sampling temperature (overridable per call).
         max_tokens: Default max-tokens cap (overridable per call).
+        enable_thinking: Whether OpenRouter-style reasoning should be enabled.
     """
 
     def __init__(
@@ -50,10 +51,12 @@ class OpenAIProvider:
         timeout: float = 60.0,
         temperature: float = 0.0,
         max_tokens: int | None = None,
+        enable_thinking: bool = False,
     ) -> None:
         self._model = model
         self._temperature = temperature
         self._max_tokens = max_tokens
+        self._enable_thinking = enable_thinking
         self._client = openai.AsyncOpenAI(
             api_key=api_key,
             base_url=base_url,
@@ -71,12 +74,23 @@ class OpenAIProvider:
         **extra: Any,
     ) -> ChatResponse:
         """Send a chat completion request and return the parsed response."""
+        extra_body: dict[str, Any] = {
+            "reasoning": {"enabled": self._enable_thinking}
+        }
+        caller_extra_body = extra.pop("extra_body", None)
+        if isinstance(caller_extra_body, Mapping):
+            extra_body.update(dict(caller_extra_body))
+        caller_reasoning = extra.pop("reasoning", None)
+        if caller_reasoning is not None:
+            extra_body["reasoning"] = caller_reasoning
+
         request: dict[str, Any] = {
             "model": model or self._model,
             "messages": [m.model_dump() for m in messages],
             "temperature": (
                 temperature if temperature is not None else self._temperature
             ),
+            "extra_body": extra_body,
         }
         effective_max = max_tokens if max_tokens is not None else self._max_tokens
         if effective_max is not None:

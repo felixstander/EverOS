@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from urllib.parse import urlparse
 
+from everos.component.model_timing import TimedRerankProvider
 from everos.config import RerankSettings
 from everos.core.observability.logging import get_logger
 
@@ -101,24 +102,32 @@ def build_rerank_provider(settings: RerankSettings) -> RerankProvider:
                 "DeepInfra rerank api_key is not configured "
                 "(set EVEROS_RERANK__API_KEY)"
             )
-        return DeepInfraRerankProvider(
+        return _timed(
+            DeepInfraRerankProvider(
+                model=settings.model,
+                api_key=api_key,
+                base_url=settings.base_url,
+                timeout=settings.timeout_seconds,
+                max_retries=settings.max_retries,
+                batch_size=settings.batch_size,
+                max_concurrent=settings.max_concurrent,
+            ),
+            provider=provider,
             model=settings.model,
-            api_key=api_key,
-            base_url=settings.base_url,
-            timeout=settings.timeout_seconds,
-            max_retries=settings.max_retries,
-            batch_size=settings.batch_size,
-            max_concurrent=settings.max_concurrent,
         )
     if provider == "vllm":
-        return VllmRerankProvider(
+        return _timed(
+            VllmRerankProvider(
+                model=settings.model,
+                api_key=api_key,
+                base_url=settings.base_url,
+                timeout=settings.timeout_seconds,
+                max_retries=settings.max_retries,
+                batch_size=settings.batch_size,
+                max_concurrent=settings.max_concurrent,
+            ),
+            provider=provider,
             model=settings.model,
-            api_key=api_key,
-            base_url=settings.base_url,
-            timeout=settings.timeout_seconds,
-            max_retries=settings.max_retries,
-            batch_size=settings.batch_size,
-            max_concurrent=settings.max_concurrent,
         )
     if provider == "dashscope":
         if not api_key:
@@ -126,13 +135,26 @@ def build_rerank_provider(settings: RerankSettings) -> RerankProvider:
                 "DashScope rerank api_key is not configured "
                 "(set EVEROS_RERANK__API_KEY)"
             )
-        return DashScopeRerankProvider(
+        return _timed(
+            DashScopeRerankProvider(
+                model=settings.model,
+                api_key=api_key,
+                base_url=settings.base_url,
+                timeout=settings.timeout_seconds,
+                max_retries=settings.max_retries,
+                batch_size=settings.batch_size,
+                max_concurrent=settings.max_concurrent,
+            ),
+            provider=provider,
             model=settings.model,
-            api_key=api_key,
-            base_url=settings.base_url,
-            timeout=settings.timeout_seconds,
-            max_retries=settings.max_retries,
-            batch_size=settings.batch_size,
-            max_concurrent=settings.max_concurrent,
         )
     raise ValueError(f"unknown rerank provider: {provider!r}")
+
+
+def _timed(
+    inner: RerankProvider,
+    *,
+    provider: str,
+    model: str | None,
+) -> RerankProvider:
+    return TimedRerankProvider(inner, provider=provider, model=model)

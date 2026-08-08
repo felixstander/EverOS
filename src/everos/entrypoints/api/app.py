@@ -42,6 +42,7 @@ from .routes import (
     memorize,
     metrics,
     ome,
+    prompts,
     search,
 )
 
@@ -121,6 +122,7 @@ def create_app(
     app.include_router(get.router)
     app.include_router(ome.router)
     app.include_router(knowledge.router)
+    app.include_router(prompts.router)
 
     logger.info("app_created", docs_enabled=enable_docs)
     return app

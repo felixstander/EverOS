@@ -19,7 +19,7 @@ Endpoint overview (design spec sections 6.2-6.6):
 from __future__ import annotations
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 if TYPE_CHECKING:
     from everos.service.knowledge import KnowledgeExtractor
@@ -39,11 +39,15 @@ from everos.core.errors import (
 from everos.core.persistence import MemoryRoot
 from everos.entrypoints.api.utils import extract_request_id
 from everos.service import (
+    AnalysisEvidenceQuote,
+    AnalysisFactor,
+    AnalysisTurningPoint,
     CreateDocumentResult,
     DocumentDetail,
     DocumentListResult,
     SearchKnowledgeResult,
     TopicDetail,
+    create_analysis_document,
     create_document,
     delete_document,
     get_document,
@@ -242,6 +246,55 @@ class DocumentPatchRequest(BaseModel):
 
     title: str | None = Field(default=None, min_length=1, pattern=r"\w")
     category_id: str | None = Field(default=None, min_length=1)
+    app_id: PathSafeId = "default"
+    project_id: PathSafeId = "default"
+
+
+class AnalysisFactorDTO(BaseModel):
+    """One factor extracted by a domain model."""
+
+    factor: str = Field(..., min_length=1)
+    evidence: str = Field(..., min_length=1)
+    impact: str | None = None
+
+
+class AnalysisTurningPointDTO(BaseModel):
+    """One timeline event that changed the transaction direction."""
+
+    event: str = Field(..., min_length=1)
+    reason: str = Field(..., min_length=1)
+    time: str | None = None
+
+
+class AnalysisEvidenceQuoteDTO(BaseModel):
+    """A source quote retained as evidence."""
+
+    text: str = Field(..., min_length=1)
+    speaker: str | None = None
+    time: str | None = None
+    channel: str | None = None
+
+
+class DealAnalysisCreateRequest(BaseModel):
+    """Request body for POST /analysis."""
+
+    case_id: str = Field(..., min_length=1, max_length=128)
+    outcome: Literal["success", "failure"]
+    summary: str = Field(..., min_length=1)
+    title: str | None = Field(default=None, min_length=1)
+    doc_id: str | None = Field(default=None, pattern=_DOC_ID_PATTERN)
+    category_id: str | None = Field(default=None, min_length=1)
+    source_name: str | None = None
+    source_type: str | None = "deal_analysis"
+    customer_profile: dict[str, Any] = Field(default_factory=dict)
+    deal_factors: list[AnalysisFactorDTO] = Field(default_factory=list)
+    failure_factors: list[AnalysisFactorDTO] = Field(default_factory=list)
+    turning_points: list[AnalysisTurningPointDTO] = Field(default_factory=list)
+    best_practices: list[str] = Field(default_factory=list)
+    evidence_quotes: list[AnalysisEvidenceQuoteDTO] = Field(default_factory=list)
+    raw_transcript_summary: str | None = None
+    content_labels: list[str] = Field(default_factory=list)
+    analysis_report_markdown: str | None = None
     app_id: PathSafeId = "default"
     project_id: PathSafeId = "default"
 
@@ -462,6 +515,66 @@ async def create_document_route(
         source_type=source_type,
         category_id=category_id,
         file_content=file_content,
+    )
+    return SuccessEnvelope(request_id=rid, data=_map_create_result(result))
+
+
+@router.post("/analysis", status_code=201)
+async def create_analysis_document_route(
+    request: Request,
+    req: DealAnalysisCreateRequest,
+) -> SuccessEnvelope[DocumentCreateResponse]:
+    """Create a knowledge document from structured deal analysis."""
+    rid = extract_request_id(request)
+    knowledge_dir = MemoryRoot.default().knowledge_dir(req.app_id, req.project_id)
+    result = await create_analysis_document(
+        case_id=req.case_id,
+        outcome=req.outcome,
+        summary=req.summary,
+        knowledge_dir=knowledge_dir,
+        title=req.title,
+        doc_id=req.doc_id,
+        category_id=req.category_id,
+        source_name=req.source_name,
+        source_type=req.source_type,
+        customer_profile=req.customer_profile,
+        deal_factors=[
+            AnalysisFactor(
+                factor=item.factor,
+                evidence=item.evidence,
+                impact=item.impact,
+            )
+            for item in req.deal_factors
+        ],
+        failure_factors=[
+            AnalysisFactor(
+                factor=item.factor,
+                evidence=item.evidence,
+                impact=item.impact,
+            )
+            for item in req.failure_factors
+        ],
+        turning_points=[
+            AnalysisTurningPoint(
+                event=item.event,
+                reason=item.reason,
+                time=item.time,
+            )
+            for item in req.turning_points
+        ],
+        best_practices=req.best_practices,
+        evidence_quotes=[
+            AnalysisEvidenceQuote(
+                text=item.text,
+                speaker=item.speaker,
+                time=item.time,
+                channel=item.channel,
+            )
+            for item in req.evidence_quotes
+        ],
+        raw_transcript_summary=req.raw_transcript_summary,
+        content_labels=req.content_labels,
+        analysis_report_markdown=req.analysis_report_markdown,
     )
     return SuccessEnvelope(request_id=rid, data=_map_create_result(result))
 

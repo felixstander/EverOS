@@ -249,6 +249,91 @@ async def test_update_mode_rehydrates_old_profile(
 
 
 @pytest.mark.asyncio
+async def test_passes_runtime_prompt_override_to_profile_extractor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    cluster = _algo_cluster(
+        cluster_id="cl_user00000001",
+        members=["ep_20260101_0001"],
+        last_ts=1_700_000_001_000,
+    )
+    ep_rows = [_episode_row("ep_20260101_0001", "mc_aaaaaaaaaaa1")]
+    mc_rows = [
+        _memcell_row(
+            "mc_aaaaaaaaaaa1",
+            sender_id="customer_sunshuai_001",
+            ts_ms=1_700_000_001_000,
+        )
+    ]
+    new_profile = AlgoProfile.model_validate(
+        {
+            "owner_id": "customer_sunshuai_001",
+            "summary": "孙帅有家庭保险需求。",
+            "timestamp": 1_700_000_001_000,
+            "explicit_info": [],
+            "implicit_traits": [],
+        }
+    )
+    prompt_loader = MagicMock()
+    prompt_loader.resolve_slot.return_value = "profile_extract_customer"
+    prompt_loader.load.return_value = "只抽取客户本人事实，不要把代理人话术归因给客户。"
+
+    with (
+        patch(
+            "everos.memory.strategies.extract_user_profile.cluster_repo"
+        ) as mock_cluster_repo,
+        patch(
+            "everos.memory.strategies.extract_user_profile.episode_repo"
+        ) as mock_episode_repo,
+        patch(
+            "everos.memory.strategies.extract_user_profile.memcell_repo"
+        ) as mock_memcell_repo,
+        patch(
+            "everos.memory.strategies.extract_user_profile.get_llm_client",
+            return_value=object(),
+        ),
+        patch(
+            "everos.memory.strategies.extract_user_profile.ProfileExtractor"
+        ) as mock_extractor_cls,
+        patch(
+            "everos.memory.strategies.extract_user_profile.ProfileReader"
+        ) as mock_reader_cls,
+        patch(
+            "everos.memory.strategies.extract_user_profile.ProfileWriter"
+        ) as mock_writer_cls,
+        patch(
+            "everos.memory.strategies.extract_user_profile.PromptLoader",
+            return_value=prompt_loader,
+        ),
+    ):
+        mock_cluster_repo.list_for_owner = AsyncMock(return_value=[cluster])
+        mock_episode_repo.find_by_owner_entries = AsyncMock(return_value=ep_rows)
+        mock_memcell_repo.find_by_ids = AsyncMock(return_value=mc_rows)
+        mock_reader_cls.return_value.read = AsyncMock(return_value=None)
+        mock_writer_cls.return_value.write = AsyncMock(return_value=None)
+        mock_extractor_cls.return_value.aextract = AsyncMock(return_value=new_profile)
+        mod = importlib.import_module("everos.memory.strategies.extract_user_profile")
+        monkeypatch.setattr(mod, "_writer", None, raising=False)
+        monkeypatch.setattr(mod, "_reader", None, raising=False)
+
+        await extract_user_profile(
+            _event(owner_id="customer_sunshuai_001"), FakeStrategyContext()
+        )
+
+    prompt_loader.resolve_slot.assert_called_once_with(
+        target="profile_extract_init",
+        sender_id="customer_sunshuai_001",
+        app_id="default",
+        project_id="default",
+    )
+    extractor_call = mock_extractor_cls.return_value.aextract.call_args
+    assert (
+        extractor_call.kwargs["prompt"]
+        == "只抽取客户本人事实，不要把代理人话术归因给客户。"
+    )
+
+
+@pytest.mark.asyncio
 async def test_skips_when_no_members(monkeypatch: pytest.MonkeyPatch) -> None:
     """An empty target cluster set (no fresh clusters) → no extractor call."""
     # Existing profile timestamp newer than every cluster's last_ts → no

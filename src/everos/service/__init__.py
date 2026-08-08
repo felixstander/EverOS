@@ -23,6 +23,9 @@ from everos.core.errors import ExtractionEmptyError as ExtractionEmptyError
 from everos.core.errors import TopicNotFoundError as TopicNotFoundError
 
 from .get import get as get
+from .knowledge import AnalysisEvidenceQuote as AnalysisEvidenceQuote
+from .knowledge import AnalysisFactor as AnalysisFactor
+from .knowledge import AnalysisTurningPoint as AnalysisTurningPoint
 from .knowledge import CategoryOverview as CategoryOverview
 from .knowledge import CreateDocumentResult as CreateDocumentResult
 from .knowledge import DeleteResult as DeleteResult
@@ -36,6 +39,7 @@ from .knowledge import SearchKnowledgeResult as SearchKnowledgeResult
 from .knowledge import TopicDetail as TopicDetail
 from .knowledge import TopicOverview as TopicOverview
 from .knowledge import compile_knowledge_where as compile_knowledge_where
+from .knowledge import create_analysis_document as create_analysis_document
 from .knowledge import create_document as create_document
 from .knowledge import delete_document as delete_document
 from .knowledge import get_document as get_document
@@ -51,6 +55,9 @@ from .search import search as search
 
 __all__ = [
     "CategoryOverview",
+    "AnalysisEvidenceQuote",
+    "AnalysisFactor",
+    "AnalysisTurningPoint",
     "CreateDocumentResult",
     "DeleteResult",
     "DuplicateDocumentError",
@@ -68,6 +75,7 @@ __all__ = [
     "TopicNotFoundError",
     "TopicOverview",
     "compile_knowledge_where",
+    "create_analysis_document",
     "create_document",
     "delete_document",
     "get",

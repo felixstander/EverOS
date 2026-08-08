@@ -78,6 +78,8 @@ async def test_extracts_from_episode_text_and_writes_under_event_owner(
     call = mock_cls.return_value.aextract_from_text.call_args
     assert call.args[0] == "alice likes hiking and lives in tokyo"
     assert call.kwargs["timestamp"] == 1_700_000_000_000
+    assert call.kwargs["prompt"] == mod.ATOMIC_FACT_FROM_TEXT_PROMPT_ZH
+    assert "中文原子事实" in call.kwargs["prompt"]
 
     # Single owner → one batch call with 2 facts.
     assert mock_wcls.return_value.append_entries.call_count == 1

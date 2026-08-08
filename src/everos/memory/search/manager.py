@@ -39,6 +39,7 @@ from everos.component.request_context import get_current_request_id
 from everos.component.utils.datetime import to_display_tz
 from everos.config import load_settings
 from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 from everos.core.observability.tracing import gen_request_id
 from everos.infra.persistence.sqlite import (
     UnprocessedBuffer,
@@ -152,6 +153,7 @@ class SearchManager:
     # ── Public entry ────────────────────────────────────────────────
 
     async def search(self, req: SearchRequest) -> SearchResponse:
+        start = timing_start()
         request_id = get_current_request_id() or gen_request_id()
         # Compile filters first: a malformed `filters` payload is a user
         # input error (422) and should surface before the server-side
@@ -188,7 +190,25 @@ class SearchManager:
                 unprocessed_messages=unprocessed,
             )
 
-        return SearchResponse(request_id=request_id, data=data)
+        response = SearchResponse(request_id=request_id, data=data)
+        logger.info(
+            "【搜索耗时-总流程】",
+            request_id=request_id,
+            owner_type=req.owner_type,
+            owner_id=req.owner_id,
+            app_id=req.app_id,
+            project_id=req.project_id,
+            method=req.method,
+            top_k=req.top_k,
+            episode_count=len(data.episodes),
+            profile_count=len(data.profiles),
+            agent_case_count=len(data.agent_cases),
+            agent_skill_count=len(data.agent_skills),
+            unprocessed_count=len(data.unprocessed_messages),
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
+        return response
 
     # ── Unprocessed buffer ──────────────────────────────────────────
 
@@ -205,11 +225,24 @@ class SearchManager:
         session_id = _extract_top_level_session_id(req.filters)
         if session_id is None:
             return []
+        start = timing_start()
         rows = await unprocessed_buffer_repo.list_for_track(
             session_id,
             _UNPROCESSED_TRACK,
             app_id=req.app_id,
             project_id=req.project_id,
+        )
+        logger.info(
+            "【搜索耗时-未处理消息】",
+            request_id=get_current_request_id(),
+            owner_type=req.owner_type,
+            owner_id=req.owner_id,
+            app_id=req.app_id,
+            project_id=req.project_id,
+            session_id=session_id,
+            result_count=len(rows),
+            duration_ms=elapsed_ms(start),
+            success=True,
         )
         return [_unprocessed_buffer_to_dto(r) for r in rows]
 
@@ -247,18 +280,21 @@ class SearchManager:
     async def _search_episodes(
         self, req: SearchRequest, where: str
     ) -> list[SearchEpisodeItem]:
+        start = timing_start()
         if req.method == SearchMethod.AGENTIC:
-            return await search_episodes_agentic(
+            result = await search_episodes_agentic(
                 req.query,
                 owner_id=req.owner_id,
                 where=where,
                 episode_recaller=self._ep,
                 atomic_fact_recaller=self._fact,
-                embed_query_fn=self._embedding.embed,  # type: ignore[union-attr]
+                embed_query_fn=lambda query: self._embed_query(query, req),
                 reranker=self._reranker,  # type: ignore[arg-type]
                 llm=self._llm,  # type: ignore[arg-type]
                 top_k=self._top_k(req.top_k),
             )
+            _log_search_stage("Episode-Agentic", start, req, result_count=len(result))
+            return result
 
         fusion_mode, _ = resolve_pipeline(req.method, "episode")
         enable_rerank = _effective_llm_rerank(req)
@@ -273,7 +309,7 @@ class SearchManager:
             elif load_settings().search.vector_strategy == "maxsim_atomic":
                 cands = await self._maxsim_atomic_recall(req, where, top_k)
             else:
-                vector = await self._embed_query(req.query)
+                vector = await self._embed_query(req.query, req)
                 cands = await self._ep.dense_recall(
                     vector, where, limit=self._recall_limit(req.top_k)
                 )
@@ -283,11 +319,20 @@ class SearchManager:
             # Single-route recall has no per-fact score against the query, so
             # we do not back-fill — that would emit ``score=0.0`` facts whose
             # semantics are ambiguous.
-            return [
+            result = [
                 ep
                 for ep in (shape_episode_from_candidate(c) for c in cands[:top_k])
                 if ep is not None
             ]
+            _log_search_stage(
+                "Episode-单路召回",
+                start,
+                req,
+                fusion_mode=fusion_mode,
+                candidate_count=len(cands),
+                result_count=len(result),
+            )
+            return result
 
         # ── HYBRID: parallel sparse + dense recall ──
         sparse, dense, query_vector = await self._recall_sparse_dense(
@@ -295,7 +340,7 @@ class SearchManager:
         )
 
         if fusion_mode == "hierarchy":
-            return await hierarchy_retrieve_episodes(
+            result = await hierarchy_retrieve_episodes(
                 req.query,
                 sparse=sparse,
                 dense=dense,
@@ -306,6 +351,15 @@ class SearchManager:
                 top_k=top_k,
                 min_score=req.min_score,
             )
+            _log_search_stage(
+                "Episode-Hybrid层级召回",
+                start,
+                req,
+                sparse_count=len(sparse),
+                dense_count=len(dense),
+                result_count=len(result),
+            )
+            return result
 
         # rrf / lr: standard everalgo fusion path (fallback).
         output = await arank(
@@ -325,27 +379,39 @@ class SearchManager:
             rerank_top_k=top_k,
         )
         ep_candidates = (_scored_as_candidate(s) for s in output.items)
-        return [
+        result = [
             ep
             for ep in (shape_episode_from_candidate(c) for c in ep_candidates)
             if ep is not None
         ]
+        _log_search_stage(
+            "Episode-Hybrid融合召回",
+            start,
+            req,
+            sparse_count=len(sparse),
+            dense_count=len(dense),
+            result_count=len(result),
+        )
+        return result
 
     # ── Agent cases ─────────────────────────────────────────────────
 
     async def _search_agent_cases(
         self, req: SearchRequest, where: str
     ) -> list[SearchAgentCaseItem]:
+        start = timing_start()
         if req.method == SearchMethod.AGENTIC:
-            return await search_agent_cases_agentic(
+            result = await search_agent_cases_agentic(
                 req.query,
                 where=where,
                 case_recaller=self._case,
-                embed_query_fn=self._embedding.embed,  # type: ignore[union-attr]
+                embed_query_fn=lambda query: self._embed_query(query, req),
                 reranker=self._reranker,  # type: ignore[arg-type]
                 llm=self._llm,  # type: ignore[arg-type]
                 top_k=self._top_k(req.top_k),
             )
+            _log_search_stage("AgentCase-Agentic", start, req, result_count=len(result))
+            return result
         fusion_mode, _ = resolve_pipeline(req.method, "agent_case")
         enable_rerank = _effective_llm_rerank(req)
         top_k = self._top_k(req.top_k, cap=_AGENT_TOP_K_CAP)
@@ -355,7 +421,15 @@ class SearchManager:
                 self._case, req, where, top_k, cap=_AGENT_TOP_K_CAP
             )
             shaped = (shape_agent_case_from_candidate(c) for c in cands[:top_k])
-            return [item for item in shaped if item is not None]
+            result = [item for item in shaped if item is not None]
+            _log_search_stage(
+                "AgentCase-单路召回",
+                start,
+                req,
+                candidate_count=len(cands),
+                result_count=len(result),
+            )
+            return result
 
         sparse, dense, _ = await self._recall_sparse_dense(
             self._case, req, where, top_k, cap=_AGENT_TOP_K_CAP
@@ -378,7 +452,16 @@ class SearchManager:
         )
         case_candidates = (_scored_as_candidate(s) for s in output.items)
         shaped = (shape_agent_case_from_candidate(c) for c in case_candidates)
-        return [item for item in shaped if item is not None]
+        result = [item for item in shaped if item is not None]
+        _log_search_stage(
+            "AgentCase-Hybrid融合召回",
+            start,
+            req,
+            sparse_count=len(sparse),
+            dense_count=len(dense),
+            result_count=len(result),
+        )
+        return result
 
     # ── Agent skills ────────────────────────────────────────────────
 
@@ -393,16 +476,21 @@ class SearchManager:
         supplied only on HYBRID + LLM-rerank to feed the case→skill bridge;
         ``None`` everywhere else.
         """
+        start = timing_start()
         if req.method == SearchMethod.AGENTIC:
-            return await search_agent_skills_agentic(
+            result = await search_agent_skills_agentic(
                 req.query,
                 where=where,
                 skill_recaller=self._skill,
-                embed_query_fn=self._embedding.embed,  # type: ignore[union-attr]
+                embed_query_fn=lambda query: self._embed_query(query, req),
                 reranker=self._reranker,  # type: ignore[arg-type]
                 llm=self._llm,  # type: ignore[arg-type]
                 top_k=self._top_k(req.top_k, cap=_AGENT_TOP_K_CAP),
             )
+            _log_search_stage(
+                "AgentSkill-Agentic", start, req, result_count=len(result)
+            )
+            return result
         fusion_mode, _ = resolve_pipeline(req.method, "agent_skill")
         top_k = self._top_k(req.top_k, cap=_AGENT_TOP_K_CAP)
 
@@ -411,7 +499,15 @@ class SearchManager:
                 self._skill, req, where, top_k, cap=_AGENT_TOP_K_CAP
             )
             shaped = (shape_agent_skill_from_candidate(c) for c in cands[:top_k])
-            return [item for item in shaped if item is not None]
+            result = [item for item in shaped if item is not None]
+            _log_search_stage(
+                "AgentSkill-单路召回",
+                start,
+                req,
+                candidate_count=len(cands),
+                result_count=len(result),
+            )
+            return result
 
         sparse, dense, _ = await self._recall_sparse_dense(
             self._skill, req, where, top_k, cap=_AGENT_TOP_K_CAP
@@ -445,23 +541,56 @@ class SearchManager:
             )
             skill_candidates = (_scored_as_candidate(s) for s in output.items)
             shaped = (shape_agent_skill_from_candidate(c) for c in skill_candidates)
-            return [item for item in shaped if item is not None]
+            result = [item for item in shaped if item is not None]
+            _log_search_stage(
+                "AgentSkill-Hybrid-LLM重排",
+                start,
+                req,
+                sparse_count=len(sparse),
+                dense_count=len(dense),
+                bridged_count=len(bridged),
+                result_count=len(result),
+            )
+            return result
 
         # Cross-encoder lane (default): rrf + skill-shaped cross-encoder rerank.
-        return await search_agent_skills_hybrid(
+        result = await search_agent_skills_hybrid(
             req.query,
             sparse=sparse,
             dense=dense,
             reranker=self._reranker,  # type: ignore[arg-type]
             top_k=top_k,
         )
+        _log_search_stage(
+            "AgentSkill-Hybrid交叉重排",
+            start,
+            req,
+            sparse_count=len(sparse),
+            dense_count=len(dense),
+            bridged_count=len(bridged),
+            result_count=len(result),
+        )
+        return result
 
     # ── Profile ─────────────────────────────────────────────────────
 
     async def _fetch_profile(self, req: SearchRequest) -> list[SearchProfileItem]:
         if not req.include_profile or req.owner_type != "user":
             return []
-        return await self._profile.fetch(req.owner_id)
+        start = timing_start()
+        result = await self._profile.fetch(req.owner_id)
+        logger.info(
+            "【搜索耗时-用户画像】",
+            request_id=get_current_request_id(),
+            owner_type=req.owner_type,
+            owner_id=req.owner_id,
+            app_id=req.app_id,
+            project_id=req.project_id,
+            result_count=len(result),
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
+        return result
 
     # ── Recall helpers ──────────────────────────────────────────────
 
@@ -474,15 +603,33 @@ class SearchManager:
         *,
         cap: int = _DEFAULT_TOP_K_CAP,
     ) -> list[Candidate]:
+        start = timing_start()
         if req.method == SearchMethod.KEYWORD:
-            return await recaller.sparse_recall(
+            result = await recaller.sparse_recall(
                 req.query, where, limit=self._recall_limit(req.top_k, cap=cap)
             )
-        vector = await self._embed_query(req.query)
+            _log_recall_stage(
+                "单路关键词召回",
+                start,
+                req,
+                kind=recaller.kind,
+                result_count=len(result),
+            )
+            return result
+        vector = await self._embed_query(req.query, req)
         cands = await recaller.dense_recall(
             vector, where, limit=self._recall_limit(req.top_k, cap=cap)
         )
-        return self._apply_radius(cands, _effective_radius(req))
+        result = self._apply_radius(cands, _effective_radius(req))
+        _log_recall_stage(
+            "单路向量召回",
+            start,
+            req,
+            kind=recaller.kind,
+            candidate_count=len(cands),
+            result_count=len(result),
+        )
+        return result
 
     async def _recall_sparse_dense(
         self,
@@ -501,7 +648,8 @@ class SearchManager:
         the query. Returns
         ``[]`` for ``vector`` when no embedding provider is configured.
         """
-        vector = await self._embed_query(req.query)
+        start = timing_start()
+        vector = await self._embed_query(req.query, req)
         limit = self._recall_limit(req.top_k, cap=cap)
         sparse, dense = await asyncio.gather(
             recaller.sparse_recall(req.query, where, limit=limit),
@@ -510,6 +658,16 @@ class SearchManager:
             else _empty_candidates(),
         )
         dense = self._apply_radius(dense, _effective_radius(req))
+        _log_recall_stage(
+            "稀疏向量并行召回",
+            start,
+            req,
+            kind=recaller.kind,
+            sparse_count=len(sparse),
+            dense_count=len(dense),
+            vector_dim=len(vector),
+            limit=limit,
+        )
         return sparse, dense, vector
 
     async def _maxsim_atomic_recall(
@@ -523,7 +681,8 @@ class SearchManager:
         recover via the matching atomic fact's own embedding. Mirrors
         EverOS/EverAlgo's MaxSim retrieval pattern.
         """
-        vector = await self._embed_query(req.query)
+        start = timing_start()
+        vector = await self._embed_query(req.query, req)
         if not vector:
             return []
         fact_limit = min(top_k * _MAXSIM_FACT_MULTIPLIER, _MAXSIM_FACT_POOL_CAP)
@@ -550,7 +709,17 @@ class SearchManager:
                 Candidate(id=c.id, score=s, source="vector", metadata=c.metadata)
             )
         rescored.sort(key=lambda c: c.score, reverse=True)
-        return self._apply_radius(rescored, _effective_radius(req))
+        result = self._apply_radius(rescored, _effective_radius(req))
+        _log_recall_stage(
+            "原子事实MaxSim召回",
+            start,
+            req,
+            kind="atomic_fact",
+            fact_candidate_count=len(fact_cands),
+            parent_episode_count=len(ep_score),
+            result_count=len(result),
+        )
+        return result
 
     async def _case_bridged_skills(
         self,
@@ -588,10 +757,41 @@ class SearchManager:
             )
         return bridged
 
-    async def _embed_query(self, query: str) -> list[float]:
+    async def _embed_query(self, query: str, req: SearchRequest) -> list[float]:
         if self._embedding is None:
             return []
-        return await self._embedding.embed(query)
+        start = timing_start()
+        try:
+            vector = await self._embedding.embed(query)
+        except Exception as exc:
+            logger.info(
+                "【搜索耗时-Query向量化】",
+                request_id=get_current_request_id(),
+                owner_type=req.owner_type,
+                owner_id=req.owner_id,
+                app_id=req.app_id,
+                project_id=req.project_id,
+                method=req.method,
+                query_chars=len(query),
+                duration_ms=elapsed_ms(start),
+                success=False,
+                error_type=type(exc).__name__,
+            )
+            raise
+        logger.info(
+            "【搜索耗时-Query向量化】",
+            request_id=get_current_request_id(),
+            owner_type=req.owner_type,
+            owner_id=req.owner_id,
+            app_id=req.app_id,
+            project_id=req.project_id,
+            method=req.method,
+            query_chars=len(query),
+            vector_dim=len(vector),
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
+        return vector
 
     # ── Limits / filters ────────────────────────────────────────────
 
@@ -691,6 +891,48 @@ def _scored_as_candidate(scored) -> Candidate:  # type: ignore[no-untyped-def]
         score=scored.score,
         source="other",
         metadata=dict(scored.metadata),
+    )
+
+
+def _log_search_stage(
+    stage: str,
+    start: float,
+    req: SearchRequest,
+    **fields: object,
+) -> None:
+    logger.info(
+        f"【搜索耗时-{stage}】",
+        request_id=get_current_request_id(),
+        owner_type=req.owner_type,
+        owner_id=req.owner_id,
+        app_id=req.app_id,
+        project_id=req.project_id,
+        method=req.method,
+        top_k=req.top_k,
+        duration_ms=elapsed_ms(start),
+        success=True,
+        **fields,
+    )
+
+
+def _log_recall_stage(
+    stage: str,
+    start: float,
+    req: SearchRequest,
+    **fields: object,
+) -> None:
+    logger.info(
+        f"【召回耗时-{stage}】",
+        request_id=get_current_request_id(),
+        owner_type=req.owner_type,
+        owner_id=req.owner_id,
+        app_id=req.app_id,
+        project_id=req.project_id,
+        method=req.method,
+        top_k=req.top_k,
+        duration_ms=elapsed_ms(start),
+        success=True,
+        **fields,
     )
 
 

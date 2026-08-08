@@ -22,7 +22,7 @@ import time
 from collections.abc import Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 from uuid import uuid4
 
 import anyio
@@ -96,6 +96,34 @@ class CreateDocumentResult:
     source_name: str | None
     md_path: str
     original_file_path: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class AnalysisFactor:
+    """One model-extracted factor that influenced the transaction outcome."""
+
+    factor: str
+    evidence: str
+    impact: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class AnalysisTurningPoint:
+    """One timeline event where the conversation direction changed."""
+
+    event: str
+    reason: str
+    time: str | None = None
+
+
+@dataclasses.dataclass(frozen=True)
+class AnalysisEvidenceQuote:
+    """A source quote retained as evidence for the analysis."""
+
+    text: str
+    speaker: str | None = None
+    time: str | None = None
+    channel: str | None = None
 
 
 async def _extract_memories(
@@ -185,6 +213,99 @@ async def create_document(
         category_id=category_id,
         file_content=file_content,
     )
+
+
+async def create_analysis_document(
+    *,
+    case_id: str,
+    outcome: str,
+    summary: str,
+    knowledge_dir: Path,
+    title: str | None = None,
+    doc_id: str | None = None,
+    category_id: str | None = None,
+    source_name: str | None = None,
+    source_type: str | None = "deal_analysis",
+    customer_profile: dict[str, Any] | None = None,
+    deal_factors: list[AnalysisFactor] | None = None,
+    failure_factors: list[AnalysisFactor] | None = None,
+    turning_points: list[AnalysisTurningPoint] | None = None,
+    best_practices: list[str] | None = None,
+    evidence_quotes: list[AnalysisEvidenceQuote] | None = None,
+    raw_transcript_summary: str | None = None,
+    content_labels: list[str] | None = None,
+    analysis_report_markdown: str | None = None,
+) -> CreateDocumentResult:
+    """Create a knowledge document from structured transaction analysis.
+
+    This bypasses the generic LLM knowledge extractor because the caller has
+    already run a domain model over call recordings / chat logs. The structured
+    analysis is converted directly into a stable ``KnowledgeMemory`` tree, then
+    written through the same markdown source-of-truth path as uploaded
+    documents.
+    """
+    doc_id = doc_id or await _mint_doc_id()
+    if await knowledge_document_repo.doc_id_exists(doc_id):
+        raise DuplicateDocumentError(
+            f"Document {doc_id!r} already exists; use PUT to replace"
+        )
+
+    resolved_category = category_id or _category_for_outcome(outcome)
+    resolved_title = title or f"交易{_outcome_label(outcome)}分析-{case_id}"
+    labels = _analysis_labels(outcome, content_labels)
+    memories = _build_analysis_memories(
+        doc_id=doc_id,
+        case_id=case_id,
+        outcome=outcome,
+        title=resolved_title,
+        summary=summary,
+        category_id=resolved_category,
+        customer_profile=customer_profile or {},
+        deal_factors=deal_factors or [],
+        failure_factors=failure_factors or [],
+        turning_points=turning_points or [],
+        best_practices=best_practices or [],
+        evidence_quotes=evidence_quotes or [],
+        raw_transcript_summary=raw_transcript_summary,
+        content_labels=labels,
+    )
+
+    await ensure_taxonomy(knowledge_dir)
+    memories = _apply_category_fallback(memories)
+    md_path = await KnowledgeWriter.write(
+        memories,
+        knowledge_dir,
+        source_name=source_name or case_id,
+        source_type=source_type,
+    )
+    if analysis_report_markdown:
+        await _write_analysis_report(md_path, analysis_report_markdown)
+    topic_count = sum(1 for m in memories if m.topic_index != 0)
+
+    logger.info(
+        "analysis_document_created",
+        doc_id=doc_id,
+        case_id=case_id,
+        outcome=outcome,
+        category_id=resolved_category,
+        topic_count=topic_count,
+    )
+    return CreateDocumentResult(
+        doc_id=doc_id,
+        category_id=resolved_category,
+        topic_count=topic_count,
+        source_name=source_name or case_id,
+        md_path=str(md_path),
+        original_file_path=None,
+    )
+
+
+async def _write_analysis_report(doc_dir: Path, content: str) -> Path:
+    """Write a human-readable sidecar report that is not indexed for recall."""
+    report_path = doc_dir / "分析报告.md"
+    await anyio.Path(report_path.parent).mkdir(parents=True, exist_ok=True)
+    await anyio.Path(report_path).write_text(content, encoding="utf-8")
+    return report_path
 
 
 async def _write_document(
@@ -920,6 +1041,174 @@ def _apply_category_fallback(
             m = m.model_copy(update={"category_id": _FALLBACK_CATEGORY})
         patched.append(m)
     return patched
+
+
+def _category_for_outcome(outcome: str) -> str:
+    """Default knowledge category for a transaction outcome."""
+    return "transaction_success" if outcome == "success" else "transaction_failure"
+
+
+def _outcome_label(outcome: str) -> str:
+    """Chinese display label for the transaction outcome."""
+    return "成功" if outcome == "success" else "失败"
+
+
+def _analysis_labels(outcome: str, extra: list[str] | None) -> list[str]:
+    """Build normalized labels shared by all topic nodes."""
+    labels = [f"outcome:{outcome}", "source:deal_analysis"]
+    labels.extend(extra or [])
+    return list(dict.fromkeys(labels))
+
+
+def _format_mapping(mapping: dict[str, Any]) -> str:
+    """Render an arbitrary model-produced mapping as readable markdown."""
+    if not mapping:
+        return "未提供。"
+    return "```json\n" + json.dumps(mapping, ensure_ascii=False, indent=2) + "\n```"
+
+
+def _format_factors(factors: list[AnalysisFactor]) -> str:
+    """Render analysis factors as markdown bullets."""
+    if not factors:
+        return "未识别到明确因素。"
+    lines: list[str] = []
+    for item in factors:
+        suffix = f"（影响：{item.impact}）" if item.impact else ""
+        lines.append(f"- {item.factor}{suffix}\n  证据：{item.evidence}")
+    return "\n".join(lines)
+
+
+def _format_turning_points(turning_points: list[AnalysisTurningPoint]) -> str:
+    """Render conversation turning points as markdown bullets."""
+    if not turning_points:
+        return "未识别到关键转折点。"
+    lines: list[str] = []
+    for item in turning_points:
+        prefix = f"[{item.time}] " if item.time else ""
+        lines.append(f"- {prefix}{item.event}\n  原因：{item.reason}")
+    return "\n".join(lines)
+
+
+def _format_quotes(quotes: list[AnalysisEvidenceQuote]) -> str:
+    """Render retained evidence quotes as markdown bullets."""
+    if not quotes:
+        return "未提供证据片段。"
+    lines: list[str] = []
+    for quote in quotes:
+        attrs = []
+        if quote.time:
+            attrs.append(quote.time)
+        if quote.channel:
+            attrs.append(quote.channel)
+        if quote.speaker:
+            attrs.append(quote.speaker)
+        prefix = f"{' / '.join(attrs)}: " if attrs else ""
+        lines.append(f"- {prefix}{quote.text}")
+    return "\n".join(lines)
+
+
+def _format_list(items: list[str], empty: str) -> str:
+    """Render a simple string list as markdown bullets."""
+    return "\n".join(f"- {item}" for item in items) if items else empty
+
+
+def _build_analysis_memories(
+    *,
+    doc_id: str,
+    case_id: str,
+    outcome: str,
+    title: str,
+    summary: str,
+    category_id: str,
+    customer_profile: dict[str, Any],
+    deal_factors: list[AnalysisFactor],
+    failure_factors: list[AnalysisFactor],
+    turning_points: list[AnalysisTurningPoint],
+    best_practices: list[str],
+    evidence_quotes: list[AnalysisEvidenceQuote],
+    raw_transcript_summary: str | None,
+    content_labels: list[str],
+) -> list[KnowledgeMemory]:
+    """Build the canonical KnowledgeMemory tree for transaction analysis."""
+    sections: list[tuple[str, str, str]] = [
+        (
+            "交易结论",
+            f"交易结果为{_outcome_label(outcome)}。",
+            f"案例 ID：{case_id}\n交易结果：{_outcome_label(outcome)}\n\n{summary}",
+        ),
+        (
+            "客户画像与需求",
+            "客户画像、需求、顾虑与决策因素。",
+            _format_mapping(customer_profile),
+        ),
+        (
+            "成交因素",
+            "推动交易成功或产生正向影响的因素。",
+            _format_factors(deal_factors),
+        ),
+        (
+            "失败因素",
+            "导致交易失败或产生负向影响的因素。",
+            _format_factors(failure_factors),
+        ),
+        (
+            "关键转折点",
+            "通话或聊天中影响客户决策的关键节点。",
+            _format_turning_points(turning_points),
+        ),
+        (
+            "证据片段",
+            "用于支撑分析结论的原话或记录片段。",
+            _format_quotes(evidence_quotes),
+        ),
+        (
+            "可复用经验与SOP",
+            "可复用的话术、流程建议和下一步动作。",
+            _format_list(best_practices, "暂无可复用经验。"),
+        ),
+    ]
+    if raw_transcript_summary:
+        sections.append(
+            (
+                "原始材料摘要",
+                "通话录音转写或聊天记录的浓缩摘要。",
+                raw_transcript_summary,
+            )
+        )
+
+    root_children = list(range(1, len(sections) + 1))
+    memories = [
+        KnowledgeMemory(
+            doc_id=doc_id,
+            topic_index=0,
+            topic=title,
+            summary=summary,
+            content="",
+            depth=0,
+            parent_index=None,
+            children_index=root_children,
+            topic_path=title,
+            content_labels=content_labels,
+            category_id=category_id,
+        )
+    ]
+    for index, (topic, topic_summary, content) in enumerate(sections, start=1):
+        memories.append(
+            KnowledgeMemory(
+                doc_id=doc_id,
+                topic_index=index,
+                topic=topic,
+                summary=topic_summary,
+                content=content,
+                depth=1,
+                parent_index=0,
+                children_index=[],
+                topic_path=f"{title} > {topic}",
+                content_labels=content_labels,
+                category_id=category_id,
+            )
+        )
+    return memories
 
 
 async def _resolve_original_file_path(

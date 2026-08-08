@@ -27,8 +27,14 @@ from uuid import uuid4
 
 from structlog.contextvars import bound_contextvars
 
+from everos.component.request_context import (
+    get_current_owner_id,
+    get_current_request_id,
+    get_current_session_id,
+)
 from everos.component.utils.datetime import get_utc_now
 from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 from everos.infra.ome._dispatch._state import _CURRENT_STRATEGY
 from everos.infra.ome._stores.run_record import RunRecordStore
 from everos.infra.ome.decorator import StrategyMeta
@@ -160,6 +166,7 @@ class Runner:
         written (success / dead-letter or persistence failure), ``False``
         if FAILED and the caller should loop into the next attempt.
         """
+        attempt_start = timing_start()
         ctx = _RunCtx(
             run_id=current_run_id,
             strategy_name=meta.name,
@@ -190,6 +197,21 @@ class Runner:
                     _CURRENT_STRATEGY.reset(token)
             except StrategyContractError as e:
                 await self._terminate_dead_letter(current_run_id, _format_error(e))
+                logger.info(
+                    "【OME耗时-策略执行】",
+                    request_id=get_current_request_id(),
+                    session_id=get_current_session_id(),
+                    owner_id=get_current_owner_id(),
+                    strategy_name=meta.name,
+                    run_id=current_run_id,
+                    attempt=attempt,
+                    event_topic=event_topic,
+                    event_id=event.event_id,
+                    status="dead_letter",
+                    duration_ms=elapsed_ms(attempt_start),
+                    success=False,
+                    error_type=type(e).__name__,
+                )
                 return True
             except Exception as e:  # noqa: BLE001
                 err = _format_error(e)
@@ -199,13 +221,57 @@ class Runner:
                         finished_at=get_utc_now(),
                         error=err,
                     )
+                    logger.info(
+                        "【OME耗时-策略执行】",
+                        request_id=get_current_request_id(),
+                        session_id=get_current_session_id(),
+                        owner_id=get_current_owner_id(),
+                        strategy_name=meta.name,
+                        run_id=current_run_id,
+                        attempt=attempt,
+                        event_topic=event_topic,
+                        event_id=event.event_id,
+                        status="failed_retrying",
+                        duration_ms=elapsed_ms(attempt_start),
+                        success=False,
+                        error_type=type(e).__name__,
+                    )
                     return False  # caller will retry
                 await self._terminate_dead_letter(current_run_id, err)
+                logger.info(
+                    "【OME耗时-策略执行】",
+                    request_id=get_current_request_id(),
+                    session_id=get_current_session_id(),
+                    owner_id=get_current_owner_id(),
+                    strategy_name=meta.name,
+                    run_id=current_run_id,
+                    attempt=attempt,
+                    event_topic=event_topic,
+                    event_id=event.event_id,
+                    status="dead_letter",
+                    duration_ms=elapsed_ms(attempt_start),
+                    success=False,
+                    error_type=type(e).__name__,
+                )
                 return True
             else:
                 await self._rec.mark_success(
                     run_id=current_run_id,
                     finished_at=get_utc_now(),
+                )
+                logger.info(
+                    "【OME耗时-策略执行】",
+                    request_id=get_current_request_id(),
+                    session_id=get_current_session_id(),
+                    owner_id=get_current_owner_id(),
+                    strategy_name=meta.name,
+                    run_id=current_run_id,
+                    attempt=attempt,
+                    event_topic=event_topic,
+                    event_id=event.event_id,
+                    status="success",
+                    duration_ms=elapsed_ms(attempt_start),
+                    success=True,
                 )
                 return True
 

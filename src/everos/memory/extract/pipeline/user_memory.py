@@ -13,13 +13,22 @@ Run inside ``service.memorize`` via ``asyncio.gather`` alongside
 
 from __future__ import annotations
 
+import dataclasses
+import json
+from enum import Enum
 from typing import TYPE_CHECKING
 
 from everalgo.types import MemCell as AlgoMemCell
 from everalgo.user_memory import EpisodeExtractor
 
+from everos.component.request_context import (
+    get_current_owner_id,
+    get_current_request_id,
+    get_current_session_id,
+)
 from everos.component.utils.datetime import from_timestamp, to_iso_format
 from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 from everos.memory import Episode, IngestResult, PipelineOutcome
 from everos.memory.events import EpisodeExtracted, UserPipelineStarted
 from everos.memory.prompt_slots import PromptLoader
@@ -84,7 +93,6 @@ class UserMemoryPipeline:
                 cell=cell,
             )
 
-        episode_prompt = self._prompt_loader.load("episode_extract")
         md_paths: list[str] = []
         msg_count = 0
         for cell, memcell_id, all_senders in zip(
@@ -94,15 +102,39 @@ class UserMemoryPipeline:
             user_senders = _unique_user_senders(cell)
             if not user_senders:
                 continue
-            # One generic LLM call per cell (sender_id=None drives the algo's
-            # whole-memcell EPISODE_GENERATION_PROMPT — explicitly cheaper
-            # than the per-user fan-out per the algo's docstring). Fan-out
-            # is then md-only: every user sender owns a copy of the same
-            # narrative under its own owner_id path.
-            algo_ep = await self._ep_ext.aextract(
-                cell, sender_id=None, prompt=episode_prompt
-            )
             for sender_id in user_senders:
+                episode_prompt = self._episode_prompt_for_sender(
+                    sender_id,
+                    app_id=ingested.app_id,
+                    project_id=ingested.project_id,
+                )
+                extract_start = timing_start()
+                algo_ep = await self._ep_ext.aextract(
+                    cell, sender_id=sender_id, prompt=episode_prompt
+                )
+                logger.info(
+                    "【记忆耗时-Episode抽取】",
+                    request_id=get_current_request_id(),
+                    context_session_id=get_current_session_id(),
+                    context_owner_id=get_current_owner_id(),
+                    sender_id=sender_id,
+                    memcell_id=memcell_id,
+                    session_id=ingested.session_id,
+                    app_id=ingested.app_id,
+                    project_id=ingested.project_id,
+                    message_count=len(cell.items),
+                    duration_ms=elapsed_ms(extract_start),
+                    success=True,
+                )
+                logger.info(
+                    "episode_extract_model_output",
+                    sender_id=sender_id,
+                    memcell_id=memcell_id,
+                    session_id=ingested.session_id,
+                    app_id=ingested.app_id,
+                    project_id=ingested.project_id,
+                    output=_compact_json(algo_ep),
+                )
                 ep = Episode.from_algo(
                     algo_ep,
                     owner_id=sender_id,
@@ -167,6 +199,36 @@ class UserMemoryPipeline:
             )
         )
 
+    def _episode_prompt_for_sender(
+        self,
+        sender_id: str,
+        *,
+        app_id: str,
+        project_id: str,
+    ) -> str | None:
+        """Choose an owner-specific episode prompt.
+
+        Runtime prompt rules win first. When no rule matches, current API
+        payloads do not carry an explicit owner type, so agent memories use
+        the established ``agent_`` id convention. Customer/user memories
+        continue to use the generic ``episode_extract`` slot.
+        """
+        rule_slot = self._prompt_loader.resolve_slot(
+            target="episode_extract",
+            sender_id=sender_id,
+            app_id=app_id,
+            project_id=project_id,
+        )
+        if rule_slot is not None:
+            prompt = self._prompt_loader.load(rule_slot)
+            if prompt is not None:
+                return prompt
+        if sender_id.startswith("agent_"):
+            prompt = self._prompt_loader.load("episode_extract_agent")
+            if prompt is not None:
+                return prompt
+        return self._prompt_loader.load("episode_extract")
+
 
 # ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -186,6 +248,32 @@ def _unique_user_senders(cell: AlgoMemCell) -> list[str]:
         if sid and sid not in senders:
             senders.append(sid)
     return senders
+
+
+def _compact_json(value: object) -> str:
+    return json.dumps(
+        _to_jsonable(value),
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+
+
+def _to_jsonable(value: object) -> object:
+    if hasattr(value, "model_dump"):
+        return _to_jsonable(value.model_dump(mode="json"))  # type: ignore[attr-defined]
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return _to_jsonable(dataclasses.asdict(value))
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, dict):
+        return {str(k): _to_jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_to_jsonable(v) for v in value]
+    if isinstance(value, str | int | float | bool) or value is None:
+        return value
+    if hasattr(value, "__dict__"):
+        return _to_jsonable(vars(value))
+    return repr(value)
 
 
 def _episode_to_entry_body(

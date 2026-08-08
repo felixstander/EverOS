@@ -28,7 +28,13 @@ import asyncio
 import dataclasses
 from typing import Any, ClassVar
 
+from everos.component.request_context import (
+    get_current_owner_id,
+    get_current_request_id,
+    get_current_session_id,
+)
 from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 from everos.core.persistence import MarkdownReader, StructuredEntry
 
 from ..types import HandlerOutcome
@@ -97,7 +103,19 @@ class BaseDailyLogHandler(Handler):
 
     async def handle_added_or_modified(self, md_path: str) -> HandlerOutcome:
         absolute = self._deps.memory_root.root / md_path
+        parse_start = timing_start()
         parsed = await MarkdownReader.read(absolute)
+        logger.info(
+            "【Markdown耗时-解析】",
+            request_id=get_current_request_id(),
+            session_id=get_current_session_id(),
+            owner_id=get_current_owner_id(),
+            md_path=md_path,
+            kind=self.kind,
+            entry_count=len(parsed.entries),
+            duration_ms=elapsed_ms(parse_start),
+            success=True,
+        )
         new_entries = [
             ParsedEntry(
                 entry_id=entry.id,
@@ -115,6 +133,7 @@ class BaseDailyLogHandler(Handler):
         app_id, project_id = resolve_scope(md_path)
 
         to_build, skipped = self._diff_entries(new_entries, existing)
+        embed_start = timing_start()
         to_upsert = await self._embed_entries(
             to_build,
             owner_id,
@@ -122,6 +141,18 @@ class BaseDailyLogHandler(Handler):
             app_id,
             project_id,
             md_path,
+        )
+        logger.info(
+            "【Cascade耗时-构建索引行】",
+            request_id=get_current_request_id(),
+            session_id=get_current_session_id(),
+            owner_id=get_current_owner_id(),
+            md_path=md_path,
+            kind=self.kind,
+            build_count=len(to_build),
+            upsert_count=len(to_upsert),
+            duration_ms=elapsed_ms(embed_start),
+            success=True,
         )
         new_by_id = {e.entry_id for e in new_entries}
         to_delete_ids = [
@@ -195,6 +226,7 @@ class BaseDailyLogHandler(Handler):
         md_path: str,
     ) -> None:
         """Flush upserts and deletes to LanceDB."""
+        start = timing_start()
         if to_upsert:
             await self.lance_repo.upsert(to_upsert)
         if to_delete_ids:
@@ -202,9 +234,33 @@ class BaseDailyLogHandler(Handler):
             await self.lance_repo.delete(
                 f"md_path = '{_q(md_path)}' AND entry_id IN ({in_list})"
             )
+        logger.info(
+            "【LanceDB耗时-写入】",
+            request_id=get_current_request_id(),
+            session_id=get_current_session_id(),
+            owner_id=get_current_owner_id(),
+            md_path=md_path,
+            kind=self.kind,
+            upsert_count=len(to_upsert),
+            delete_count=len(to_delete_ids),
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
 
     async def handle_deleted(self, md_path: str) -> HandlerOutcome:
+        start = timing_start()
         deleted = await self.lance_repo.delete_by_md_path(md_path)
+        logger.info(
+            "【LanceDB耗时-删除】",
+            request_id=get_current_request_id(),
+            session_id=get_current_session_id(),
+            owner_id=get_current_owner_id(),
+            md_path=md_path,
+            kind=self.kind,
+            deleted=deleted,
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
         return HandlerOutcome(
             md_path=md_path,
             kind=self.kind,

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from everos.component.model_timing import TimedLLMClient
 from everos.config import LLMSettings
 
 from .bigmodel_provider import BigModelProvider
@@ -18,19 +19,23 @@ def build_llm_provider(settings: LLMSettings) -> LLMClient:
                 "Kunpeng LLM user_id is not configured "
                 "(set EVEROS_LLM__KUNPENG_USER_ID)"
             )
-        return KunpengProvider(
-            service_id=settings.kunpeng_service_id,
-            private_key=(
-                settings.kunpeng_private_key.get_secret_value()
-                if settings.kunpeng_private_key is not None
-                else None
+        return _timed(
+            KunpengProvider(
+                service_id=settings.kunpeng_service_id,
+                private_key=(
+                    settings.kunpeng_private_key.get_secret_value()
+                    if settings.kunpeng_private_key is not None
+                    else None
+                ),
+                agent_type=settings.kunpeng_agent_type,
+                user_id=settings.kunpeng_user_id,
+                model=settings.model,
+                timeout=settings.timeout,
+                temperature=settings.temperature,
+                max_tokens=settings.max_tokens,
             ),
-            agent_type=settings.kunpeng_agent_type,
-            user_id=settings.kunpeng_user_id,
+            provider="kunpeng",
             model=settings.model,
-            timeout=settings.timeout,
-            temperature=settings.temperature,
-            max_tokens=settings.max_tokens,
         )
 
     if settings.provider == "bigmodel":
@@ -40,30 +45,34 @@ def build_llm_provider(settings: LLMSettings) -> LLMClient:
                 "BigModel LLM model is not configured "
                 "(set EVEROS_LLM__MODEL)"
             )
-        return BigModelProvider(
+        return _timed(
+            BigModelProvider(
+                model=model,
+                api_key=(
+                    settings.api_key.get_secret_value()
+                    if settings.api_key is not None
+                    else ""
+                ),
+                base_url=settings.base_url,
+                app_key=settings.bigmodel_app_key,
+                app_secret=(
+                    settings.bigmodel_app_secret.get_secret_value()
+                    if settings.bigmodel_app_secret is not None
+                    else None
+                ),
+                rsa_private_key=(
+                    settings.bigmodel_rsa_private_key.get_secret_value()
+                    if settings.bigmodel_rsa_private_key is not None
+                    else None
+                ),
+                scene_id=settings.bigmodel_scene_id,
+                stream=settings.bigmodel_stream,
+                timeout=settings.timeout,
+                temperature=settings.temperature,
+                max_tokens=settings.max_tokens,
+            ),
+            provider="bigmodel",
             model=model,
-            api_key=(
-                settings.api_key.get_secret_value()
-                if settings.api_key is not None
-                else ""
-            ),
-            base_url=settings.base_url,
-            app_key=settings.bigmodel_app_key,
-            app_secret=(
-                settings.bigmodel_app_secret.get_secret_value()
-                if settings.bigmodel_app_secret is not None
-                else None
-            ),
-            rsa_private_key=(
-                settings.bigmodel_rsa_private_key.get_secret_value()
-                if settings.bigmodel_rsa_private_key is not None
-                else None
-            ),
-            scene_id=settings.bigmodel_scene_id,
-            stream=settings.bigmodel_stream,
-            timeout=settings.timeout,
-            temperature=settings.temperature,
-            max_tokens=settings.max_tokens,
         )
 
     if settings.provider == "company":
@@ -77,15 +86,19 @@ def build_llm_provider(settings: LLMSettings) -> LLMClient:
                 "Company LLM user_id is not configured "
                 "(set EVEROS_LLM__USER_ID or [llm] user_id in user toml)"
             )
-        return CompanyLLMProvider(
+        return _timed(
+            CompanyLLMProvider(
+                model=settings.model,
+                base_url=settings.base_url,
+                user_id=settings.user_id,
+                request_id=settings.request_id,
+                timeout=settings.timeout,
+                temperature=settings.temperature,
+                max_tokens=settings.max_tokens,
+                enable_thinking=settings.enable_thinking,
+            ),
+            provider="company",
             model=settings.model,
-            base_url=settings.base_url,
-            user_id=settings.user_id,
-            request_id=settings.request_id,
-            timeout=settings.timeout,
-            temperature=settings.temperature,
-            max_tokens=settings.max_tokens,
-            enable_thinking=settings.enable_thinking,
         )
 
     api_key = settings.api_key.get_secret_value() if settings.api_key else ""
@@ -99,11 +112,20 @@ def build_llm_provider(settings: LLMSettings) -> LLMClient:
             "LLM base_url is not configured "
             "(set EVEROS_LLM__BASE_URL or [llm] base_url in user toml)"
         )
-    return OpenAIProvider(
+    return _timed(
+        OpenAIProvider(
+            model=settings.model,
+            api_key=api_key,
+            base_url=settings.base_url,
+            timeout=settings.timeout,
+            temperature=settings.temperature,
+            max_tokens=settings.max_tokens,
+            enable_thinking=settings.enable_thinking,
+        ),
+        provider=settings.provider,
         model=settings.model,
-        api_key=api_key,
-        base_url=settings.base_url,
-        timeout=settings.timeout,
-        temperature=settings.temperature,
-        max_tokens=settings.max_tokens,
     )
+
+
+def _timed(client: LLMClient, *, provider: str, model: str | None) -> LLMClient:
+    return TimedLLMClient(client, provider=provider, model=model)

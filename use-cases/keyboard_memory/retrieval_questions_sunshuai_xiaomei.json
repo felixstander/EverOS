@@ -1,0 +1,484 @@
+{
+  "dataset_id": "keyboard_memory_retrieval_sunshuai_xiaomei_20260630",
+  "source_file": "source_conversation_sunshuai_xiaomei.json",
+  "app_id": "insurance",
+  "project_id": "renew",
+  "agent": {
+    "user_id": "agent_xiaomei_001",
+    "name": "小美"
+  },
+  "customer": {
+    "user_id": "customer_sunshuai_001",
+    "name": "孙帅"
+  },
+  "search_request_template": {
+    "url": "http://127.0.0.1:8000/api/v1/memory/search",
+    "method": "POST",
+    "body": {
+      "user_id": "<question.user_id>",
+      "app_id": "insurance",
+      "project_id": "renew",
+      "query": "<question.query>",
+      "memory_types": [
+        "episode"
+      ],
+      "top_k": 5
+    }
+  },
+  "questions": [
+    {
+      "id": "agent_q001",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "child_health_insurance",
+      "query": "我之前咨询过孙帅儿子的健康险吗？他儿子有什么健康情况需要注意？",
+      "expected_answer_points": [
+        "孙帅的儿子 3 岁，平时上幼儿园。",
+        "孩子去年因为支气管炎住过一次院。",
+        "后续补充过支气管炎住院约 5 天，出院后没有再住院，但冬天容易咳嗽。",
+        "少儿医疗险健康告知需要关注住院诊断、出院小结、复查和用药情况。"
+      ],
+      "expected_keywords": [
+        "孙帅",
+        "儿子",
+        "3 岁",
+        "支气管炎",
+        "住院",
+        "健康告知"
+      ]
+    },
+    {
+      "id": "agent_q002",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "budget",
+      "query": "孙帅给孩子保险的预算是多少？我当时想给他什么价位的组合方案？",
+      "expected_answer_points": [
+        "孙帅比较在意保费。",
+        "孩子保障先够用即可，不想一上来年交几千。",
+        "孩子一年 1000 元以内可以接受。",
+        "小美希望给孙帅一个 1000 元以内的组合方案。"
+      ],
+      "expected_keywords": [
+        "预算",
+        "1000 元以内",
+        "保费",
+        "孩子",
+        "组合方案"
+      ]
+    },
+    {
+      "id": "agent_q003",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "parents_health",
+      "query": "孙帅父母的年龄和慢病情况是什么？老人保险应该优先看什么？",
+      "expected_answer_points": [
+        "孙帅爸爸 62 岁，有高血压，长期吃药。",
+        "孙帅妈妈 59 岁，有糖尿病但控制得还行。",
+        "后续补充爸爸血压约 140/90，没有脑梗心梗。",
+        "后续补充妈妈空腹血糖约 7 点多，没有并发症。",
+        "老人可优先看惠民保、防癌医疗险、意外险和部分对三高友好的百万医疗险。"
+      ],
+      "expected_keywords": [
+        "爸爸",
+        "62 岁",
+        "高血压",
+        "妈妈",
+        "59 岁",
+        "糖尿病",
+        "惠民保",
+        "防癌医疗",
+        "意外险"
+      ]
+    },
+    {
+      "id": "agent_q004",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "partner_health",
+      "query": "孙帅对象有什么保险需求和健康告知风险？",
+      "expected_answer_points": [
+        "孙帅对象 32 岁，刚生完孩子不久。",
+        "她想了解女性重疾和医疗险。",
+        "她担心乳腺和甲状腺问题。",
+        "后续补充她产后 8 个月，体检有甲状腺结节 2 级，乳腺目前没发现问题。",
+        "她担心后续因为结节买不了保险。"
+      ],
+      "expected_keywords": [
+        "对象",
+        "32 岁",
+        "产后",
+        "女性重疾",
+        "医疗险",
+        "甲状腺结节 2 级",
+        "乳腺"
+      ]
+    },
+    {
+      "id": "agent_q005",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "communication_preference",
+      "query": "孙帅不喜欢什么样的保险沟通方式？我给他发微信要注意什么？",
+      "expected_answer_points": [
+        "孙帅不喜欢听太多保险术语。",
+        "孙帅说免赔额、等待期这些词听着烦。",
+        "微信沟通应使用生活化表达。",
+        "可以解释哪些情况能报、哪些钱要自己先出、多久以后正式生效。",
+        "微信内容控制在三段，每段一句结论加一个例子，避免堆专业词。"
+      ],
+      "expected_keywords": [
+        "保险术语",
+        "免赔额",
+        "等待期",
+        "微信",
+        "生活化表达",
+        "简单"
+      ]
+    },
+    {
+      "id": "agent_q006",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "family_plan_structure",
+      "query": "我给孙帅做全家方案时，应该怎么展示优先级和预算？",
+      "expected_answer_points": [
+        "孙帅希望全家方案一眼看出谁最优先买。",
+        "方案要展示先花多少钱。",
+        "方案要展示后面什么时候再补。",
+        "建议做优先级表：第一优先孩子医疗和夫妻收入责任，第二优先老人医疗兜底，第三优先补充重疾保额。",
+        "每一项标基础预算、升级预算和下一次复盘时间。"
+      ],
+      "expected_keywords": [
+        "全家方案",
+        "优先级",
+        "先花多少钱",
+        "什么时候再补",
+        "基础预算",
+        "升级预算",
+        "复盘时间"
+      ]
+    },
+    {
+      "id": "agent_q007",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "customer_decision_style",
+      "query": "孙帅做决定的风格是什么？我是不是应该给他可转发给家人的版本？",
+      "expected_answer_points": [
+        "孙帅比较谨慎。",
+        "孙帅会拿方案问对象，也可能问父母意见。",
+        "建议先给孙帅一个可转发给家人的版本。",
+        "可转发版本应按家庭成员分块，少用销售语气。",
+        "内容重点写为什么需要、解决什么风险、预算大概多少，并附健康资料清单。"
+      ],
+      "expected_keywords": [
+        "谨慎",
+        "对象",
+        "父母意见",
+        "可转发",
+        "家人",
+        "销售语气",
+        "健康资料清单"
+      ]
+    },
+    {
+      "id": "agent_q008",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "child_ci_term",
+      "query": "孙帅觉得小孩重疾险一定要买终身吗？当时建议是什么？",
+      "expected_answer_points": [
+        "孙帅问小孩重疾险是不是一定要买终身。",
+        "孙帅觉得孩子以后长大也可以自己补。",
+        "孙帅现阶段希望保费不能太高。",
+        "建议预算有限时可以先用定期少儿重疾覆盖到 30 岁或 70 岁，把保额做足。",
+        "预算更宽裕时再比较终身方案。"
+      ],
+      "expected_keywords": [
+        "小孩重疾险",
+        "终身",
+        "定期",
+        "30 岁",
+        "70 岁",
+        "保费",
+        "保额"
+      ]
+    },
+    {
+      "id": "agent_q009",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "follow_up_strategy",
+      "query": "孙帅希望我怎么跟进？他能接受低配版吗？",
+      "expected_answer_points": [
+        "孙帅可以接受先做低配版。",
+        "孙帅希望后面收入稳定了再升级。",
+        "孙帅希望小美不要催他马上定。",
+        "小美应先把材料和健康告知列清楚。",
+        "建议用资料确认和风险排序推动，不要直接催单。"
+      ],
+      "expected_keywords": [
+        "低配版",
+        "收入稳定",
+        "升级",
+        "别催",
+        "材料",
+        "健康告知",
+        "风险排序"
+      ]
+    },
+    {
+      "id": "agent_q010",
+      "owner_type": "agent",
+      "user_id": "agent_xiaomei_001",
+      "category": "customer_self",
+      "query": "孙帅本人有什么保障需求和体检情况？",
+      "expected_answer_points": [
+        "孙帅本人 35 岁。",
+        "孙帅经常开车跑客户。",
+        "孙帅最近体检有轻度脂肪肝，其他没什么问题。",
+        "孙帅不太担心小病，主要担心突然大病影响收入。",
+        "孙帅本人可重点看定期重疾险、百万医疗险和意外险。"
+      ],
+      "expected_keywords": [
+        "孙帅本人",
+        "35 岁",
+        "开车跑客户",
+        "脂肪肝",
+        "大病",
+        "收入",
+        "定期重疾",
+        "百万医疗",
+        "意外险"
+      ]
+    },
+    {
+      "id": "customer_q001",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "child_health_insurance",
+      "query": "孙帅儿子的健康险需求是什么？孩子之前有什么病史？",
+      "expected_answer_points": [
+        "孙帅的儿子 3 岁，平时上幼儿园。",
+        "孩子去年因支气管炎住院。",
+        "孩子住院约 5 天，出院后没有再住院。",
+        "孩子冬天容易咳嗽。",
+        "孩子健康险可关注少儿百万医疗险和少儿重疾险。"
+      ],
+      "expected_keywords": [
+        "儿子",
+        "3 岁",
+        "幼儿园",
+        "支气管炎",
+        "住院 5 天",
+        "少儿百万医疗",
+        "少儿重疾"
+      ]
+    },
+    {
+      "id": "customer_q002",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "budget",
+      "query": "孙帅一家各成员的保险预算大概是多少？",
+      "expected_answer_points": [
+        "孙帅希望孩子保障先够用，孩子一年 1000 元以内可以接受。",
+        "夫妻两个人如果加保障，希望每个人不要超过 2000 元。",
+        "老人保险孙帅只想先看便宜一点的。",
+        "整体可先给基础版，再给可升级项。"
+      ],
+      "expected_keywords": [
+        "孩子",
+        "1000 元以内",
+        "夫妻",
+        "每人 2000 元",
+        "老人",
+        "基础版",
+        "升级项"
+      ]
+    },
+    {
+      "id": "customer_q003",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "parents_health",
+      "query": "孙帅爸妈买保险有哪些限制和替代方案？",
+      "expected_answer_points": [
+        "孙帅爸爸 62 岁，有高血压并长期吃药，血压约 140/90。",
+        "孙帅爸爸没有脑梗心梗。",
+        "孙帅妈妈 59 岁，有糖尿病，空腹血糖约 7 点多，没有并发症。",
+        "老人买百万医疗可能受年龄和慢病限制。",
+        "替代方案可包括惠民保、防癌医疗险和意外险。"
+      ],
+      "expected_keywords": [
+        "爸妈",
+        "高血压",
+        "140/90",
+        "糖尿病",
+        "空腹血糖",
+        "百万医疗",
+        "惠民保",
+        "防癌医疗",
+        "意外险"
+      ]
+    },
+    {
+      "id": "customer_q004",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "partner_health",
+      "query": "孙帅对象的女性重疾和医疗险咨询里，重点健康情况是什么？",
+      "expected_answer_points": [
+        "孙帅对象 32 岁，产后 8 个月。",
+        "她想了解女性重疾和医疗险。",
+        "她担心乳腺和甲状腺问题。",
+        "她体检有甲状腺结节 2 级。",
+        "乳腺目前没发现问题。"
+      ],
+      "expected_keywords": [
+        "对象",
+        "女性重疾",
+        "医疗险",
+        "产后 8 个月",
+        "甲状腺结节 2 级",
+        "乳腺"
+      ]
+    },
+    {
+      "id": "customer_q005",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "communication_preference",
+      "query": "孙帅对保险术语和微信沟通有什么偏好？",
+      "expected_answer_points": [
+        "孙帅不喜欢听太多保险术语。",
+        "孙帅觉得免赔额、等待期这些词听着烦。",
+        "给孙帅发微信应简单、生活化。",
+        "适合用哪些情况能报、哪些钱要自己先出、多久以后正式生效来解释。",
+        "微信内容应控制在三段，每段一句结论加一个例子。"
+      ],
+      "expected_keywords": [
+        "保险术语",
+        "免赔额",
+        "等待期",
+        "微信",
+        "生活化",
+        "三段"
+      ]
+    },
+    {
+      "id": "customer_q006",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "family_plan_structure",
+      "query": "孙帅希望全家保险方案怎么呈现？",
+      "expected_answer_points": [
+        "孙帅希望全家方案能一眼看出谁最优先买。",
+        "孙帅希望看到先花多少钱。",
+        "孙帅希望知道后面什么时候再补。",
+        "方案可以拆成小孩、夫妻、老人三个层级。",
+        "方案可标基础预算、升级预算和下一次复盘时间。"
+      ],
+      "expected_keywords": [
+        "全家保险方案",
+        "优先买",
+        "先花多少钱",
+        "什么时候再补",
+        "小孩",
+        "夫妻",
+        "老人"
+      ]
+    },
+    {
+      "id": "customer_q007",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "decision_style",
+      "query": "孙帅会不会把方案拿给家人看？他的决策风格是什么？",
+      "expected_answer_points": [
+        "孙帅比较谨慎。",
+        "孙帅会拿方案问对象。",
+        "孙帅也可能问父母意见。",
+        "适合给孙帅可转发给家人的版本。",
+        "版本应少用销售语气，多写风险、预算和资料清单。"
+      ],
+      "expected_keywords": [
+        "谨慎",
+        "问对象",
+        "问父母",
+        "可转发",
+        "家人",
+        "资料清单"
+      ]
+    },
+    {
+      "id": "customer_q008",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "customer_self",
+      "query": "孙帅本人为什么需要关注收入责任和大病风险？",
+      "expected_answer_points": [
+        "孙帅 35 岁，经常开车跑客户。",
+        "孙帅体检有轻度脂肪肝。",
+        "孙帅不太担心小病。",
+        "孙帅主要怕突然大病影响收入。",
+        "建议重点看定期重疾险、百万医疗险和意外险。"
+      ],
+      "expected_keywords": [
+        "35 岁",
+        "开车跑客户",
+        "轻度脂肪肝",
+        "突然大病",
+        "影响收入",
+        "收入责任"
+      ]
+    },
+    {
+      "id": "customer_q009",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "follow_up_strategy",
+      "query": "孙帅希望保险方案怎么推进？他是否接受先做低配版？",
+      "expected_answer_points": [
+        "孙帅可以接受先做低配版。",
+        "孙帅希望后面收入稳定后再升级。",
+        "孙帅不希望被催着马上定。",
+        "孙帅希望先把材料和健康告知列清楚。",
+        "适合放慢跟进节奏，用资料确认和风险排序推动。"
+      ],
+      "expected_keywords": [
+        "低配版",
+        "收入稳定",
+        "升级",
+        "别催",
+        "材料",
+        "健康告知"
+      ]
+    },
+    {
+      "id": "customer_q010",
+      "owner_type": "customer",
+      "user_id": "customer_sunshuai_001",
+      "category": "child_ci_term",
+      "query": "孙帅对孩子重疾险保障期限有什么想法？",
+      "expected_answer_points": [
+        "孙帅问小孩重疾险是不是一定要买终身。",
+        "孙帅认为孩子以后长大也可以自己补。",
+        "孙帅现阶段希望保费不能太高。",
+        "预算有限时可以先用定期少儿重疾覆盖到 30 岁或 70 岁。",
+        "核心是先解决当前家庭能承受的大额风险。"
+      ],
+      "expected_keywords": [
+        "小孩重疾险",
+        "终身",
+        "长大",
+        "自己补",
+        "定期",
+        "30 岁",
+        "70 岁"
+      ]
+    }
+  ]
+}

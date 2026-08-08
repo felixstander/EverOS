@@ -11,6 +11,7 @@ from everos.component.embedding import (
     OpenAIEmbeddingProvider,
     build_embedding_provider,
 )
+from everos.component.model_timing import TimedEmbeddingProvider
 from everos.config.settings import EmbeddingSettings
 
 
@@ -41,13 +42,15 @@ def test_raises_when_base_url_missing() -> None:
 def test_builds_openai_embedding_provider_with_default_dim() -> None:
     s = EmbeddingSettings(model="m", api_key=SecretStr("k"), base_url="https://x")
     p = build_embedding_provider(s)
-    assert isinstance(p, OpenAIEmbeddingProvider)
+    assert isinstance(p, TimedEmbeddingProvider)
+    assert isinstance(p.__wrapped__, OpenAIEmbeddingProvider)
 
 
 def test_custom_dim_passes_through() -> None:
     s = EmbeddingSettings(model="m", api_key=SecretStr("k"), base_url="https://x")
     p = build_embedding_provider(s, dim=512)
-    assert isinstance(p, OpenAIEmbeddingProvider)
+    assert isinstance(p, TimedEmbeddingProvider)
+    assert isinstance(p.__wrapped__, OpenAIEmbeddingProvider)
     # Provider stores dim on a private attr; assert via the public output shape
     # only if straightforward. Skip introspection if attr name differs.
     if hasattr(p, "_dim"):
@@ -67,7 +70,8 @@ def test_builds_bigmodel_embedding_provider_without_base_url_or_api_key() -> Non
         bigmodel_embedding_format="float",
     )
     p = build_embedding_provider(s)
-    assert isinstance(p, BigModelEmbeddingProvider)
+    assert isinstance(p, TimedEmbeddingProvider)
+    assert isinstance(p.__wrapped__, BigModelEmbeddingProvider)
 
 
 def test_builds_kunpeng_embedding_provider_without_base_url_or_api_key() -> None:
@@ -82,4 +86,5 @@ def test_builds_kunpeng_embedding_provider_without_base_url_or_api_key() -> None
         kunpeng_user_id="user",
     )
     p = build_embedding_provider(s)
-    assert isinstance(p, KunpengEmbeddingProvider)
+    assert isinstance(p, TimedEmbeddingProvider)
+    assert isinstance(p.__wrapped__, KunpengEmbeddingProvider)

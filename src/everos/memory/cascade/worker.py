@@ -44,7 +44,13 @@ import datetime as dt
 import time
 from dataclasses import dataclass
 
+from everos.component.request_context import (
+    get_current_owner_id,
+    get_current_request_id,
+    get_current_session_id,
+)
 from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 from everos.infra.persistence.sqlite import MdChangeState, md_change_state_repo
 
 from .errors import RecoverableError
@@ -239,10 +245,21 @@ class CascadeWorker:
         batch = await md_change_state_repo.claim_pending_batch(self._batch_size)
         if not batch:
             return 0
+        start = timing_start()
         results = await asyncio.gather(*(self._process_one(row) for row in batch))
         touched_kinds = {kind for kind in results if kind is not None}
         for kind in touched_kinds:
             self._schedule_optimize(kind)
+        logger.info(
+            "【Cascade耗时-批处理】",
+            request_id=get_current_request_id(),
+            session_id=get_current_session_id(),
+            owner_id=get_current_owner_id(),
+            batch_size=len(batch),
+            touched_kinds=sorted(touched_kinds),
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
         return len(batch)
 
     async def drain_until_empty(self, *, max_passes: int = 100) -> int:
@@ -257,6 +274,7 @@ class CascadeWorker:
         (CLI ``cascade sync``) can rely on FTS being up-to-date when
         the call completes.
         """
+        start = timing_start()
         total = 0
         for _ in range(max_passes):
             processed = await self.drain_once()
@@ -264,6 +282,16 @@ class CascadeWorker:
                 break
             total += processed
         await self._flush_optimizers()
+        logger.info(
+            "【Cascade耗时-队列清空】",
+            request_id=get_current_request_id(),
+            session_id=get_current_session_id(),
+            owner_id=get_current_owner_id(),
+            processed=total,
+            max_passes=max_passes,
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
         return total
 
     # ── internals ──────────────────────────────────────────────────────────
@@ -293,6 +321,7 @@ class CascadeWorker:
         rows, and rows where no handler is registered — the optimize
         step is gated on actual writes happening this batch.
         """
+        start = timing_start()
         handler = self._handlers.get(row.kind)
         if handler is None:
             await md_change_state_repo.mark_failed(
@@ -346,13 +375,18 @@ class CascadeWorker:
                 return None
 
             logger.info(
-                "cascade_worker_processed",
+                "【Cascade耗时-单文件处理】",
+                request_id=get_current_request_id(),
+                session_id=get_current_session_id(),
+                owner_id=get_current_owner_id(),
                 md_path=row.md_path,
                 kind=row.kind,
                 change_type=row.change_type,
                 upserted=outcome.upserted,
                 deleted=outcome.deleted,
                 skipped=outcome.skipped,
+                duration_ms=elapsed_ms(start),
+                success=True,
             )
             await md_change_state_repo.mark_done(row.md_path)
             # Only flag the kind as "touched" when we actually wrote

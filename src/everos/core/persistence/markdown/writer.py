@@ -48,12 +48,21 @@ from typing import Any
 
 import anyio
 
+from everos.component.request_context import (
+    get_current_owner_id,
+    get_current_request_id,
+    get_current_session_id,
+)
 from everos.core.errors import PathTraversalError
+from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 
 from ..memory_root import MemoryRoot
 from .entries import EntryId
 from .frontmatter import dump_frontmatter, parse_frontmatter
 from .reader import MarkdownReader
+
+logger = get_logger(__name__)
 
 
 class MarkdownWriter:
@@ -149,6 +158,7 @@ class MarkdownWriter:
         Raises:
             PathTraversalError: If ``path`` resolves outside the memory root.
         """
+        start = timing_start()
         target = Path(path)
         self._ensure_within_root(target)
         await anyio.Path(target.parent).mkdir(parents=True, exist_ok=True)
@@ -160,6 +170,16 @@ class MarkdownWriter:
             # Best-effort cleanup of the staging file on failure.
             await _unlink_quiet(tmp)
             raise
+        logger.info(
+            "【Markdown耗时-文件写入】",
+            request_id=get_current_request_id(),
+            session_id=get_current_session_id(),
+            owner_id=get_current_owner_id(),
+            path=str(target),
+            content_chars=len(content),
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
         return target
 
     async def write_markdown(

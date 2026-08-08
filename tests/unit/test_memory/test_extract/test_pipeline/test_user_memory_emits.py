@@ -75,6 +75,7 @@ async def test_emit_episode_extracted_after_md_write() -> None:
     )
     prompt_loader = MagicMock()
     prompt_loader.load = MagicMock(return_value="<prompt>")
+    prompt_loader.resolve_slot = MagicMock(return_value=None)
     llm_client = MagicMock()
 
     pipeline = UserMemoryPipeline(
@@ -121,3 +122,154 @@ async def test_emit_episode_extracted_after_md_write() -> None:
     assert extracted[0].owner_id == "u1"
     assert extracted[0].session_id == "s1"
     assert extracted[0].source == "pipeline"
+
+
+async def test_agent_sender_uses_agent_episode_prompt() -> None:
+    """Agent-owned episodes use the agent prompt slot and sender-specific path."""
+    engine = _CapturingEngine()
+    episode_writer = MagicMock()
+    episode_writer.append_entry = AsyncMock(
+        return_value=EntryId(prefix="ep", date=_dt.date(2026, 5, 17), seq=1)
+    )
+    episode_writer.path_for = MagicMock(
+        return_value="users/agent_li_ming_001/episodes/episode-2026-05-17.md"
+    )
+    prompt_loader = MagicMock()
+    prompt_loader.resolve_slot = MagicMock(return_value=None)
+    prompt_loader.load = MagicMock(
+        side_effect=lambda name: {
+            "episode_extract_agent": "<agent-prompt>",
+            "episode_extract": "<generic-prompt>",
+        }.get(name)
+    )
+
+    pipeline = UserMemoryPipeline(
+        episode_writer=episode_writer,
+        prompt_loader=prompt_loader,
+        llm_client=MagicMock(),
+        engine=engine,
+    )
+    cell = MemCell(
+        items=[
+            ChatMessage(
+                id="m1",
+                role="user",
+                content="孙帅问他儿子的健康险。",
+                timestamp=1_700_000_000_000,
+                sender_id="agent_li_ming_001",
+                sender_name="李明",
+            ),
+        ],
+        timestamp=1_700_000_000_000,
+    )
+    ingested = IngestResult(
+        session_id="s1",
+        messages=[
+            CanonicalMessage(
+                message_id="m1",
+                session_id="s1",
+                sender_id="agent_li_ming_001",
+                sender_name="李明",
+                role="user",
+                timestamp=_dt.datetime.fromtimestamp(1_700_000_000, tz=_dt.UTC),
+                text="孙帅问他儿子的健康险。",
+            )
+        ],
+    )
+    algo_ep = AlgoEpisode(
+        owner_id="agent_li_ming_001",
+        episode="你咨询了客户孙帅关于其儿子的健康险需求。",
+        timestamp=1_700_000_000_000,
+    )
+    with patch.object(
+        pipeline._ep_ext, "aextract", new=AsyncMock(return_value=algo_ep)  # noqa: SLF001
+    ) as mock_extract:
+        await pipeline.run(
+            ingested=ingested,
+            cells=[cell],
+            memcell_ids=["mc_a"],
+            per_cell_all_senders=[["agent_li_ming_001"]],
+        )
+
+    mock_extract.assert_awaited_once()
+    assert mock_extract.await_args.kwargs["sender_id"] == "agent_li_ming_001"
+    assert mock_extract.await_args.kwargs["prompt"] == "<agent-prompt>"
+
+
+async def test_runtime_prompt_rule_wins_over_agent_fallback() -> None:
+    """A matching runtime rule selects its slot before the agent fallback."""
+    engine = _CapturingEngine()
+    episode_writer = MagicMock()
+    episode_writer.append_entry = AsyncMock(
+        return_value=EntryId(prefix="ep", date=_dt.date(2026, 5, 17), seq=1)
+    )
+    episode_writer.path_for = MagicMock(
+        return_value="users/agent_li_ming_001/episodes/episode-2026-05-17.md"
+    )
+    prompt_loader = MagicMock()
+    prompt_loader.resolve_slot = MagicMock(return_value="episode_extract_agent_renew")
+    prompt_loader.load = MagicMock(
+        side_effect=lambda name: {
+            "episode_extract_agent_renew": "<rule-prompt>",
+            "episode_extract_agent": "<agent-prompt>",
+            "episode_extract": "<generic-prompt>",
+        }.get(name)
+    )
+
+    pipeline = UserMemoryPipeline(
+        episode_writer=episode_writer,
+        prompt_loader=prompt_loader,
+        llm_client=MagicMock(),
+        engine=engine,
+    )
+    cell = MemCell(
+        items=[
+            ChatMessage(
+                id="m1",
+                role="user",
+                content="孙帅问他儿子的健康险。",
+                timestamp=1_700_000_000_000,
+                sender_id="agent_li_ming_001",
+                sender_name="李明",
+            ),
+        ],
+        timestamp=1_700_000_000_000,
+    )
+    ingested = IngestResult(
+        session_id="s1",
+        app_id="insurance",
+        project_id="renew",
+        messages=[
+            CanonicalMessage(
+                message_id="m1",
+                session_id="s1",
+                sender_id="agent_li_ming_001",
+                sender_name="李明",
+                role="user",
+                timestamp=_dt.datetime.fromtimestamp(1_700_000_000, tz=_dt.UTC),
+                text="孙帅问他儿子的健康险。",
+            )
+        ],
+    )
+    algo_ep = AlgoEpisode(
+        owner_id="agent_li_ming_001",
+        episode="你咨询了客户孙帅关于其儿子的健康险需求。",
+        timestamp=1_700_000_000_000,
+    )
+    with patch.object(
+        pipeline._ep_ext, "aextract", new=AsyncMock(return_value=algo_ep)  # noqa: SLF001
+    ) as mock_extract:
+        await pipeline.run(
+            ingested=ingested,
+            cells=[cell],
+            memcell_ids=["mc_a"],
+            per_cell_all_senders=[["agent_li_ming_001"]],
+        )
+
+    prompt_loader.resolve_slot.assert_called_once_with(
+        target="episode_extract",
+        sender_id="agent_li_ming_001",
+        app_id="insurance",
+        project_id="renew",
+    )
+    assert mock_extract.await_args.kwargs["prompt"] == "<rule-prompt>"

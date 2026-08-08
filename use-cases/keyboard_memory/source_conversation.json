@@ -1,0 +1,222 @@
+{
+  "session_id": "keyboard_memory_zhaoxiaofeng_20260630",
+  "app_id": "insurance",
+  "project_id": "renew",
+  "agent_id": "agent_li_ming_001",
+  "agent_name": "李明",
+  "customer_id": "customer_zhaoxiaofeng_001",
+  "customer_name": "赵晓峰",
+  "scenario": "保险代理人李明在内部咨询机器人里，为客户赵晓峰一家咨询保险需求。代理人的所有提问都由李明发出，但其中有些事实属于代理人本人，有些事实属于客户赵晓峰。",
+  "messages": [
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782785700000,
+      "content": "赵晓峰问他儿子健康险可以买什么产品，他儿子 3 岁，平时上幼儿园，去年因为支气管炎住过一次院。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782785718000,
+      "content": "可以优先考虑少儿百万医疗险和少儿重疾险。支气管炎住院史需要关注核保问卷，建议先确认住院时间、是否痊愈、是否复查异常，再匹配可智能核保的产品。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782785765000,
+      "content": "赵晓峰比较在意保费，他说小孩保障先够用就行，不想一上来年交几千。最好我能给他一个 1000 元以内的组合方案。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782785798000,
+      "content": "可以把百万医疗作为基础保障，再搭配保额适中的少儿重疾险。如果预算严格控制在 1000 元以内，先把住院医疗和大病风险覆盖住，重疾保额可以从 30 万起步。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782785840000,
+      "content": "他还问他爸妈能不能买保险。他爸爸 62 岁，有高血压，长期吃药，妈妈 59 岁，有糖尿病但控制得还行。客户担心老人万一住院拖累家庭现金流。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782785879000,
+      "content": "父母年龄和慢病情况会限制重疾险选择，可以优先看惠民保、防癌医疗险、意外险，以及部分对三高较友好的百万医疗险。需要分别确认血压水平、用药、并发症和糖化血红蛋白情况。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782785915000,
+      "content": "赵晓峰对象 32 岁，刚生完孩子不久，想了解女性重疾和医疗险。他对象比较担心乳腺、甲状腺这些问题，但不喜欢太复杂的条款。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782785952000,
+      "content": "可以给她看女性高发疾病覆盖较清晰的重疾险，并搭配百万医疗险。需要询问产后恢复、体检报告、乳腺结节或甲状腺结节情况。沟通时用保障场景解释，避免直接堆条款。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786003000,
+      "content": "赵晓峰这种客户适合先发一版简单清单，不要太销售。方案最好先用家庭风险缺口开场，再拆成小孩、夫妻、老人三个层级。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786042000,
+      "content": "可以整理成一页清单：孩子先看医疗加重疾，夫妻补足收入责任，老人优先医疗和意外。语气可以偏顾问式，先确认健康告知和预算，再推荐具体产品。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786080000,
+      "content": "赵晓峰说孩子去年支气管炎住院大概 5 天，出院后没有再住院，但是冬天容易咳嗽。少儿医疗险健康告知这里要怎么问，才不会让客户觉得是在挑毛病？"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786122000,
+      "content": "可以用核保需要补充资料的方式问：住院诊断名称、出院小结、最近一次复查、现在是否仍需用药。表达重点放在帮孩子找到能正常承保或除外承保的产品，而不是质疑健康状况。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786164000,
+      "content": "赵晓峰预算有限，他说孩子一年 1000 元以内可以接受，夫妻两个人如果要加保障，希望每个人不要超过 2000 元。老人这块他只想先看便宜一点的。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786206000,
+      "content": "预算可以分三层：孩子优先医疗险加基础重疾，夫妻优先百万医疗和定期重疾，老人先配惠民保、意外险和防癌医疗险。报价时先给基础版，再给可升级项。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786248000,
+      "content": "赵晓峰对象产后 8 个月，之前体检有甲状腺结节 2 级，乳腺目前没发现问题。她比较怕后续因为结节买不了保险。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786290000,
+      "content": "甲状腺 2 级通常比 3 级更友好，但仍要看报告描述、大小、边界、是否复查稳定。可以优先试智能核保较宽松的医疗险和重疾险，并提前说明可能出现标准体、除外或加费结果。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786332000,
+      "content": "赵晓峰爸爸高血压控制在 140/90 左右，吃药多年，没有脑梗心梗，妈妈糖尿病空腹血糖大概 7 点多，没有并发症。老人如果买不了百万医疗，怎么给客户解释？"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786374000,
+      "content": "可以解释百万医疗对年龄和慢病比较严格，不是所有老人都适合。替代方案可以按可买性排序：惠民保兜底、防癌医疗覆盖癌症大额医疗、意外险覆盖跌倒骨折等高频风险。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786416000,
+      "content": "赵晓峰自己 35 岁，经常开车跑客户，最近体检脂肪肝轻度，其他没什么问题。他说自己不太担心小病，主要怕突然大病影响收入。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786458000,
+      "content": "赵晓峰本人可以重点看定期重疾险、百万医疗险和意外险。脂肪肝轻度通常需要看肝功能、BMI 和是否饮酒，沟通重点可以放在收入责任和家庭现金流保护。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786500000,
+      "content": "赵晓峰不喜欢听太多保险术语，上次说过免赔额、等待期这些词他听着烦。给他发微信的话，应该怎么写得简单一点？"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786542000,
+      "content": "可以用生活化表达：哪些情况能报、哪些钱要自己先出、多久以后正式生效。微信内容控制在三段，每段一句结论加一个例子，避免连续堆专业词。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786584000,
+      "content": "赵晓峰说如果全家都做方案，最好能一眼看出谁最优先买、先花多少钱、后面什么时候再补。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786626000,
+      "content": "可以给他做优先级表：第一优先孩子医疗和夫妻收入责任，第二优先老人医疗兜底，第三优先补充重疾保额。每一项标基础预算、升级预算和下一次复盘时间。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786668000,
+      "content": "赵晓峰比较谨慎，他会拿方案问对象，还可能问父母意见。要不要先给他一个可转发给家人的版本？"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786710000,
+      "content": "建议给可转发版本。内容按家庭成员分块，少用销售语气，多写为什么需要、解决什么风险、预算大概多少。最后留一个健康资料清单，方便家人补充信息。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786752000,
+      "content": "赵晓峰问小孩重疾险是不是一定要买终身，他觉得孩子以后长大也可以自己补，现阶段保费不能太高。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786794000,
+      "content": "不一定必须终身。预算有限时可以先用定期少儿重疾覆盖到 30 岁或 70 岁，把保额做足；预算更宽裕时再比较终身方案。核心是先解决当前家庭能承受的大额风险。"
+    },
+    {
+      "sender_id": "agent_li_ming_001",
+      "sender_name": "李明",
+      "role": "user",
+      "timestamp": 1782786836000,
+      "content": "赵晓峰说可以接受先做低配版，如果后面收入稳定了再升级。他希望我别催他马上定，先把材料和健康告知列清楚。"
+    },
+    {
+      "sender_id": "ai_assistant",
+      "sender_name": "保险咨询机器人",
+      "role": "assistant",
+      "timestamp": 1782786878000,
+      "content": "可以按低配版推进：先整理每个家庭成员的健康资料、预算上限和优先级，再给产品组合。跟进节奏放缓，用资料确认和风险排序推动，不要直接催单。"
+    }
+  ]
+}

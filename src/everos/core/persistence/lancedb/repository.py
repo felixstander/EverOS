@@ -17,7 +17,13 @@ from typing import Any, ClassVar
 
 from lancedb import AsyncTable
 
+from everos.component.request_context import (
+    get_current_owner_id,
+    get_current_request_id,
+    get_current_session_id,
+)
 from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 
 from .base import BaseLanceTable
 
@@ -34,6 +40,24 @@ def _q(value: str) -> str:
     is defensive.
     """
     return value.replace("'", "''")
+
+
+def _log_lancedb_timing(
+    operation: str,
+    table_name: str,
+    start: float,
+    **fields: object,
+) -> None:
+    logger.info(
+        f"【LanceDB耗时-{operation}】",
+        request_id=get_current_request_id(),
+        session_id=get_current_session_id(),
+        owner_id=get_current_owner_id(),
+        table=table_name,
+        duration_ms=elapsed_ms(start),
+        success=True,
+        **fields,
+    )
 
 
 class LanceRepoBase[T: BaseLanceTable]:
@@ -141,8 +165,15 @@ class LanceRepoBase[T: BaseLanceTable]:
     async def add(self, records: Sequence[T]) -> None:
         """Insert one or more records."""
         table = await self._table()
+        start = timing_start()
         async with self._write_lock(self.table_name):
             await table.add(list(records))
+        _log_lancedb_timing(
+            "新增",
+            self.table_name,
+            start,
+            record_count=len(records),
+        )
 
     # ── Upsert ─────────────────────────────────────────────────────────────
 
@@ -163,6 +194,7 @@ class LanceRepoBase[T: BaseLanceTable]:
         updates its existing row.
         """
         table = await self._table()
+        start = timing_start()
         async with self._write_lock(self.table_name):
             await (
                 table.merge_insert(by)
@@ -170,6 +202,13 @@ class LanceRepoBase[T: BaseLanceTable]:
                 .when_not_matched_insert_all()
                 .execute(list(records))
             )
+        _log_lancedb_timing(
+            "Upsert",
+            self.table_name,
+            start,
+            record_count=len(records),
+            by=by,
+        )
 
     # ── Maintenance ────────────────────────────────────────────────────────
 
@@ -211,7 +250,16 @@ class LanceRepoBase[T: BaseLanceTable]:
                 ``drop_index + create_index``, which is not done here.
         """
         table = await self._table()
+        start = timing_start()
         await table.optimize(cleanup_older_than=cleanup_older_than)
+        _log_lancedb_timing(
+            "Optimize",
+            self.table_name,
+            start,
+            cleanup_older_than=str(cleanup_older_than)
+            if cleanup_older_than is not None
+            else None,
+        )
 
     async def rebuild_indexes(self) -> None:
         """Drop and re-create every index on this table.
@@ -266,17 +314,22 @@ class LanceRepoBase[T: BaseLanceTable]:
         - https://docs.rs/lancedb/latest/lancedb/table/struct.OptimizeOptions.html
         """
         table = await self._table()
+        start = timing_start()
         async with self._write_lock(self.table_name):
             for idx in await table.list_indices():
                 await table.drop_index(idx.name)
             await self.schema.ensure_fts_indexes(table)
+        _log_lancedb_timing("重建索引", self.table_name, start)
 
     # ── Read ───────────────────────────────────────────────────────────────
 
     async def count(self) -> int:
         """Total row count."""
         table = await self._table()
-        return await table.count_rows()
+        start = timing_start()
+        total = await table.count_rows()
+        _log_lancedb_timing("计数", self.table_name, start, result_count=total)
+        return total
 
     async def get_by_id(
         self,
@@ -292,11 +345,19 @@ class LanceRepoBase[T: BaseLanceTable]:
         which never contains quotes, so the escape is defensive.
         """
         table = await self._table()
+        start = timing_start()
         rows = (
             await table.query()
             .where(f"{id_field} = '{_q(id_value)}'")
             .limit(1)
             .to_list()
+        )
+        _log_lancedb_timing(
+            "按ID查询",
+            self.table_name,
+            start,
+            result_count=len(rows),
+            id_field=id_field,
         )
         if not rows:
             return None
@@ -316,7 +377,15 @@ class LanceRepoBase[T: BaseLanceTable]:
         ANN with filters.
         """
         table = await self._table()
+        start = timing_start()
         rows = await table.query().where(where).limit(limit).to_list()
+        _log_lancedb_timing(
+            "条件查询",
+            self.table_name,
+            start,
+            limit=limit,
+            result_count=len(rows),
+        )
         return [self.schema.model_validate(r) for r in rows]
 
     async def find_one_where(self, where: str) -> T | None:
@@ -364,6 +433,7 @@ class LanceRepoBase[T: BaseLanceTable]:
             true match count, regardless of ``max_fetch``).
         """
         table = await self._table()
+        start = timing_start()
         total = await table.count_rows(filter=where)
         if total > max_fetch:
             logger.warning(
@@ -380,8 +450,18 @@ class LanceRepoBase[T: BaseLanceTable]:
         arrow_tbl = arrow_tbl.sort_by([(sort_by, order)])
         offset = (page - 1) * page_size
         page_rows = arrow_tbl.slice(offset, page_size)
+        page_list = page_rows.to_pylist()
+        _log_lancedb_timing(
+            "分页查询",
+            self.table_name,
+            start,
+            total=total,
+            page=page,
+            page_size=page_size,
+            result_count=len(page_list),
+        )
         return (
-            [self.schema.model_validate(r) for r in page_rows.to_pylist()],
+            [self.schema.model_validate(r) for r in page_list],
             total,
         )
 
@@ -420,12 +500,23 @@ class LanceRepoBase[T: BaseLanceTable]:
             ``schema``; ``_distance`` added when ``vector`` is given).
         """
         table = await self._table()
+        start = timing_start()
         q = table.query()
         if vector is not None:
             q = q.nearest_to(list(vector))
         if where is not None:
             q = q.where(where)
-        return await q.limit(limit).to_list()
+        rows = await q.limit(limit).to_list()
+        _log_lancedb_timing(
+            "检索",
+            self.table_name,
+            start,
+            has_vector=vector is not None,
+            has_where=where is not None,
+            limit=limit,
+            result_count=len(rows),
+        )
+        return rows
 
     # ── Update ─────────────────────────────────────────────────────────────
 
@@ -447,16 +538,25 @@ class LanceRepoBase[T: BaseLanceTable]:
             where: SQL-like predicate scoping the update.
         """
         table = await self._table()
+        start = timing_start()
         async with self._write_lock(self.table_name):
             await table.update(updates, where=where)
+        _log_lancedb_timing(
+            "更新",
+            self.table_name,
+            start,
+            update_count=len(updates),
+        )
 
     # ── Delete ─────────────────────────────────────────────────────────────
 
     async def delete(self, predicate: str) -> None:
         """Delete rows matching a SQL-like predicate."""
         table = await self._table()
+        start = timing_start()
         async with self._write_lock(self.table_name):
             await table.delete(predicate)
+        _log_lancedb_timing("删除", self.table_name, start)
 
     async def delete_by_md_path(self, md_path: str) -> int:
         """Delete every row whose ``md_path`` matches; return rows deleted.
@@ -466,9 +566,17 @@ class LanceRepoBase[T: BaseLanceTable]:
         Single quotes in ``md_path`` are doubled defensively.
         """
         table = await self._table()
+        start = timing_start()
         async with self._write_lock(self.table_name):
             result = await table.delete(f"md_path = '{_q(md_path)}'")
-        return int(result.num_deleted_rows)
+        deleted = int(result.num_deleted_rows)
+        _log_lancedb_timing(
+            "按Markdown路径删除",
+            self.table_name,
+            start,
+            deleted=deleted,
+        )
+        return deleted
 
 
 class LanceDailyLogRepoBase[T: BaseLanceTable](LanceRepoBase[T]):

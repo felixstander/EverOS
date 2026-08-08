@@ -1,0 +1,139 @@
+# Intranet deployment image for EverOS.
+#
+# Runtime layout:
+#   /app                         container HOME
+#   /app/everos_memory           project code
+#   /app/.everos                 persistent markdown memory root, usually NAS
+#   /app/.index                  rebuildable runtime index, usually container disk
+#   /app/everos_memory/tiktoken  offline tokenizer cache
+
+FROM hub-stg.paic.com.cn/icore-aas-stg/wiseapm:python3.12.10-ubuntu20.04-wiseapm3.2.2
+
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    UV_LINK_MODE=copy \
+    UV_COMPILE_BYTECODE=1 \
+    HOME=/app \
+    APP_ROOT=/app \
+    PROJECT_DIR=/app/everos_memory \
+    EVEROS_ROOT=/app/.everos \
+    EVEROS_MEMORY__ROOT=/app/.everos \
+    EVEROS_MEMORY__INDEX_ROOT=/app/.index \
+    TIKTOKEN_CACHE_DIR=/app/everos_memory/tiktoken \
+    EVEROS_API__HOST=0.0.0.0 \
+    EVEROS_API__PORT=3389
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates git tzdata \
+    && rm -f /etc/localtime \
+    && ln -sn /usr/share/zoneinfo/Asia/Shanghai /etc/localtime \
+    && echo Asia/Shanghai > /etc/timezone \
+    && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p "${PROJECT_DIR}" "${APP_ROOT}"
+
+RUN git config --global user.email "everos@example.com" \
+    && git config --global user.name "EverOS Bot"
+
+ENV TZ=Asia/Shanghai
+ENV DEBIAN_FRONTEND=noninteractive
+
+RUN pip config set global.index-url http://maven.paic.com.cn/repository/pypi/simple \
+    && pip config set install.trusted-host maven.paic.com.cn
+
+RUN python -m pip install --no-cache-dir uv
+
+COPY . /app/everos_memory
+
+WORKDIR /app/everos_memory
+
+ENV UV_INDEX_URL=http://maven.paic.com.cn/repository/pypi/simple
+ENV UV_INSECURE_HOST=maven.paic.com.cn
+
+RUN pwd \
+    && ls -la \
+    && test -f pyproject.toml \
+    && test -f uv.lock \
+    && echo "UV_INDEX_URL=$UV_INDEX_URL" \
+    && echo "UV_INSECURE_HOST=$UV_INSECURE_HOST"
+
+RUN uv sync --frozen
+
+ENV VIRTUAL_ENV=/app/everos_memory/.venv
+ENV PATH="/app/everos_memory/.venv/bin:$PATH"
+
+RUN printf '%s\n' \
+    '#!/bin/sh' \
+    'set -eu' \
+    '' \
+    'ROOT="${EVEROS_MEMORY__ROOT:-${EVEROS_ROOT:-/app/.everos}}"' \
+    'INDEX_ROOT="${EVEROS_MEMORY__INDEX_ROOT:-/app/.index}"' \
+    'export EVEROS_MEMORY__ROOT="$ROOT"' \
+    'export EVEROS_MEMORY__INDEX_ROOT="$INDEX_ROOT"' \
+    'export EVEROS_ROOT="$ROOT"' \
+    '' \
+    'cd "$PROJECT_DIR"' \
+    'mkdir -p "$ROOT" "$(dirname "$INDEX_ROOT")" "${TIKTOKEN_CACHE_DIR:-/app/everos_memory/tiktoken}"' \
+    '' \
+    'need_rebuild=0' \
+    'if [ ! -d "$INDEX_ROOT" ] && [ -d "$ROOT" ]; then' \
+    '  if find "$ROOT" -type f -name "*.md" -print -quit | grep -q .; then' \
+    '    need_rebuild=1' \
+    '  fi' \
+    'fi' \
+    '' \
+    'if git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then' \
+    '  echo "Memory root is already a git repository: $ROOT"' \
+    'else' \
+    '  git -C "$ROOT" init' \
+    '  echo "Initialized memory-root git repository: $ROOT"' \
+    'fi' \
+    '' \
+    'OME_LOCK="$INDEX_ROOT/sqlite/ome.db.lock"' \
+    'if [ -e "$OME_LOCK" ]; then' \
+    '  rm -rf "$OME_LOCK"' \
+    '  echo "Removed stale OME sqlite lock file: $OME_LOCK"' \
+    'fi' \
+    '' \
+    'chmod -R 777 "$ROOT" 2>/dev/null || true' \
+    'chmod -R 777 "${TIKTOKEN_CACHE_DIR:-/app/everos_memory/tiktoken}" 2>/dev/null || true' \
+    '' \
+    'if [ -f "$PROJECT_DIR/everos.toml" ]; then' \
+    '  cp "$PROJECT_DIR/everos.toml" "$ROOT/everos.toml"' \
+    '  echo "Copied project everos.toml to memory root: $ROOT/everos.toml"' \
+    'else' \
+    '  echo "No project everos.toml found at $PROJECT_DIR/everos.toml; skip EverOS config copy."' \
+    'fi' \
+    '' \
+    'if [ -f "$ROOT/everos.toml" ]; then' \
+    '  echo "Found existing EverOS config: $ROOT/everos.toml; skip everos init."' \
+    'else' \
+    '  everos init --root "$ROOT"' \
+    '  echo "Generated EverOS config: $ROOT/everos.toml. Please ensure runtime model settings are provided."' \
+    'fi' \
+    '' \
+    'if [ -f "$PROJECT_DIR/ome.toml" ]; then' \
+    '  cp "$PROJECT_DIR/ome.toml" "$ROOT/ome.toml"' \
+    '  echo "Copied project ome.toml to memory root: $ROOT/ome.toml"' \
+    'else' \
+    '  echo "No project ome.toml found at $PROJECT_DIR/ome.toml; skip OME config copy."' \
+    'fi' \
+    '' \
+    'if [ "$need_rebuild" = "1" ]; then' \
+    '  echo "Index root is missing but markdown memory exists; rebuilding index with everos cascade sync."' \
+    '  everos cascade --root "$ROOT" sync' \
+    '  echo "Index rebuild finished."' \
+    'else' \
+    '  echo "Index rebuild skipped. INDEX_ROOT=$INDEX_ROOT ROOT=$ROOT"' \
+    'fi' \
+    '' \
+    'exec "$@"' \
+    > /usr/local/bin/everos-docker-entrypoint \
+    && chmod +x /usr/local/bin/everos-docker-entrypoint
+
+EXPOSE 3389
+
+ENTRYPOINT ["everos-docker-entrypoint"]
+CMD ["everos", "server", "start", "--host", "0.0.0.0", "--port", "3389"]

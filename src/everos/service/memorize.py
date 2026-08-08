@@ -95,6 +95,11 @@ def _get_prompt_loader() -> PromptLoader:
     return _prompt_loader
 
 
+def refresh_prompt_loader(name: str | None = None) -> None:
+    """Refresh cached prompt slot data used by memorize pipelines."""
+    _get_prompt_loader().refresh(name)
+
+
 def _get_user_pipeline() -> UserMemoryPipeline:
     global _user_pipeline
     if _user_pipeline is None:

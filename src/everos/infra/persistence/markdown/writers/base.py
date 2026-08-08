@@ -31,7 +31,14 @@ from typing import Any, ClassVar
 
 import anyio
 
+from everos.component.request_context import (
+    get_current_owner_id,
+    get_current_request_id,
+    get_current_session_id,
+)
 from everos.component.utils.datetime import today_with_timezone
+from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 from everos.core.persistence import (
     BaseFrontmatter,
     EntryId,
@@ -40,6 +47,8 @@ from everos.core.persistence import (
     MemoryRoot,
     render_structured_entry,
 )
+
+logger = get_logger(__name__)
 
 
 class BaseDailyWriter:
@@ -155,6 +164,7 @@ class BaseDailyWriter:
         if not items:
             return []
 
+        start = timing_start()
         async with self._writer.lock_for(path):
             base_count = await self._current_count(path)
             eids = [
@@ -179,6 +189,20 @@ class BaseDailyWriter:
                 path,
                 rendered,
                 frontmatter_updates=frontmatter_updates,
+            )
+            logger.info(
+                "【Markdown耗时-追加写入】",
+                request_id=get_current_request_id(),
+                session_id=get_current_session_id(),
+                owner_id=get_current_owner_id(),
+                path=str(path),
+                schema=self.schema.__name__,
+                scope_id=scope_id,
+                app_id=app_id,
+                project_id=project_id,
+                entry_count=len(items),
+                duration_ms=elapsed_ms(start),
+                success=True,
             )
             return eids
 
@@ -217,6 +241,7 @@ class BaseDailyWriter:
         bucket = date or today_with_timezone()
         path = self._resolve_path(scope_id, bucket, app_id, project_id)
 
+        start = timing_start()
         async with self._writer.lock_for(path):
             count = await self._current_count(path)
             eid = EntryId.next_for(self.schema.ENTRY_ID_PREFIX, bucket, count)
@@ -232,6 +257,20 @@ class BaseDailyWriter:
                 [(entry_body, eid)],
                 frontmatter_updates=frontmatter_updates,
             )
+            logger.info(
+                "【Markdown耗时-追加写入】",
+                request_id=get_current_request_id(),
+                session_id=get_current_session_id(),
+                owner_id=get_current_owner_id(),
+                path=str(path),
+                schema=self.schema.__name__,
+                scope_id=scope_id,
+                app_id=app_id,
+                project_id=project_id,
+                entry_count=1,
+                duration_ms=elapsed_ms(start),
+                success=True,
+            )
             return eid
 
     async def patch_frontmatter(self, path: Path, updates: Mapping[str, Any]) -> None:
@@ -244,7 +283,19 @@ class BaseDailyWriter:
             path: Target markdown file (must exist).
             updates: Mapping of frontmatter keys to merge.
         """
+        start = timing_start()
         await self._writer.patch_frontmatter(path, updates)
+        logger.info(
+            "【Markdown耗时-更新Frontmatter】",
+            request_id=get_current_request_id(),
+            session_id=get_current_session_id(),
+            owner_id=get_current_owner_id(),
+            path=str(path),
+            schema=self.schema.__name__,
+            update_count=len(updates),
+            duration_ms=elapsed_ms(start),
+            success=True,
+        )
 
     # ── Hooks (subclass override) ─────────────────────────────────────────
 

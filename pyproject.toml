@@ -22,48 +22,40 @@ dependencies = [
     "pydantic>=2.7.1",
     "pydantic-settings>=2.0.0",
     "python-dotenv>=1.0.1",
-
     # Storage stack (md-first three-piece set)
-    "lancedb>=0.13.0",            # Vector + BM25 + scalar filter (Arrow-based)
-    "aiosqlite>=0.20.0",          # Async SQLite driver (used by SA async engine)
-    "sqlmodel>=0.0.22",           # ORM (Pydantic + SQLAlchemy 2.0 async)
-    "alembic>=1.13.0",            # SQLite schema migrations
-    "greenlet>=3.0",              # Required by SQLAlchemy async
-
+    "lancedb>=0.13.0", # Vector + BM25 + scalar filter (Arrow-based)
+    "aiosqlite>=0.20.0", # Async SQLite driver (used by SA async engine)
+    "sqlmodel>=0.0.22", # ORM (Pydantic + SQLAlchemy 2.0 async)
+    "alembic>=1.13.0", # SQLite schema migrations
+    "greenlet>=3.0", # Required by SQLAlchemy async
     # LLM & embedding (one provider per file pattern)
     "openai>=1.0.0",
-
     # Markdown / file system
-    "PyYAML>=6.0",                # YAML frontmatter parsing
-    "watchdog>=4.0.0",            # Cross-platform file system events (cascade daemon)
-
+    "PyYAML>=6.0", # YAML frontmatter parsing
+    "watchdog>=4.0.0", # Cross-platform file system events (cascade daemon)
     # Web framework (entrypoints/api)
     "fastapi>=0.104.0",
-    "python-multipart>=0.0.7",    # Required by FastAPI for Form / UploadFile endpoints
+    "python-multipart>=0.0.7", # Required by FastAPI for Form / UploadFile endpoints
     "uvicorn[standard]>=0.24.0",
-
     # Observability (core/observability)
     "structlog>=24.0.0",
     "prometheus-client>=0.20.0",
-
     # CLI
     "typer>=0.12.0",
     "textual>=8.2.7",
-
     # Tokenization (BM25 Chinese support)
     "jieba==0.42.1",
-
     # OME (Offline Memory Evolution) async scheduler & file I/O
-    "apscheduler>=3.10.4,<4.0",   # async strategy scheduler chassis
-    "portalocker>=2.8.2",          # cross-platform file lock for single-engine guard
-    "watchfiles>=0.21.0",          # native fs watcher for config hot reload
-    "anyio>=4.0",                  # Async file I/O (anyio.Path, to_thread.run_sync) for the markdown layer
-
+    "apscheduler>=3.10.4,<4.0", # async strategy scheduler chassis
+    "portalocker>=2.8.2", # cross-platform file lock for single-engine guard
+    "watchfiles>=0.21.0", # native fs watcher for config hot reload
+    "anyio>=4.0", # Async file I/O (anyio.Path, to_thread.run_sync) for the markdown layer
     # Algorithm library (everalgo monorepo, published on PyPI).
     "everalgo-user-memory==0.3.1",
     "everalgo-agent-memory==0.3.1",
     "everalgo-rank==0.4.1",
     "everalgo-knowledge==0.1.1",
+    "openpyxl>=3.1.5",
 ]
 
 [project.optional-dependencies]

@@ -25,8 +25,10 @@ insert its own row per cell.
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import uuid
+from enum import Enum
 from typing import TYPE_CHECKING, Literal, NamedTuple
 
 from everalgo.agent_memory import AgentBoundaryDetector
@@ -41,8 +43,14 @@ from everalgo.types import (
 )
 from everalgo.types import ToolCall as AlgoToolCall
 
+from everos.component.request_context import (
+    get_current_owner_id,
+    get_current_request_id,
+    get_current_session_id,
+)
 from everos.component.utils.datetime import from_timestamp, to_timestamp_ms
 from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 from everos.infra.persistence.sqlite import (
     Memcell,
     UnprocessedBuffer,
@@ -133,7 +141,12 @@ async def prepare_cells(
         )
         return _empty_outcome(status="skipped", message_count=len(fresh))
 
-    boundary_prompt = prompt_loader.load("boundary_detection")
+    boundary_prompt = _boundary_prompt_for_scope(
+        prompt_loader,
+        merged=merged,
+        app_id=app_id,
+        project_id=project_id,
+    )
     cells, tail = await _detect(
         merged,
         mode=mode,
@@ -198,6 +211,31 @@ async def prepare_cells(
     )
 
 
+def _boundary_prompt_for_scope(
+    prompt_loader: PromptLoader,
+    *,
+    merged: list[CanonicalMessage],
+    app_id: str,
+    project_id: str,
+) -> str | None:
+    slot = prompt_loader.resolve_slot(
+        target="boundary_detection",
+        sender_id=_single_user_sender_id(merged),
+        app_id=app_id,
+        project_id=project_id,
+    )
+    if slot is not None:
+        prompt = prompt_loader.load(slot)
+        if prompt is not None:
+            return prompt
+    return prompt_loader.load("boundary_detection")
+
+
+def _single_user_sender_id(messages: list[CanonicalMessage]) -> str | None:
+    sender_ids = {m.sender_id for m in messages if m.role == "user" and m.sender_id}
+    return next(iter(sender_ids)) if len(sender_ids) == 1 else None
+
+
 # ── Mode-specific filter ──────────────────────────────────────────────────
 
 
@@ -230,6 +268,7 @@ async def _detect(
     # the everalgo boundary detector; non-ValueError errors propagate.
     last_err: ValueError | None = None
     for attempt in range(_BOUNDARY_MAX_ATTEMPTS):
+        start = timing_start()
         try:
             if mode == "chat":
                 chat_msgs = [_to_chat_message(m) for m in merged]
@@ -241,16 +280,75 @@ async def _detect(
                     hard_token_limit=hard_token_limit,
                     hard_msg_limit=hard_msg_limit,
                 )
-                return list(result.cells), list(result.tail)
+                cells = list(result.cells)
+                tail = list(result.tail)
+                _log_boundary_output(
+                    mode=mode,
+                    attempt=attempt + 1,
+                    result=result,
+                    cells=cells,
+                    tail=tail,
+                )
+                logger.info(
+                    "【记忆耗时-Boundary检测】",
+                    request_id=get_current_request_id(),
+                    session_id=get_current_session_id(),
+                    owner_id=get_current_owner_id(),
+                    mode=mode,
+                    attempt=attempt + 1,
+                    message_count=len(merged),
+                    cell_count=len(cells),
+                    tail_count=len(tail),
+                    is_final=is_final,
+                    duration_ms=elapsed_ms(start),
+                    success=True,
+                )
+                return cells, tail
             # Agent mode — facade does filter→detect→remap to preserve tool
             # items. AgentBoundaryDetector intentionally does not expose hard
             # limits; the boundary primitive's defaults apply.
             items = [_to_conversation_item(m) for m in merged]
             detector = AgentBoundaryDetector(llm=llm_client)
             result = await detector.adetect(items, is_final=is_final, prompt=prompt)
-            return list(result.cells), list(result.tail)
+            cells = list(result.cells)
+            tail = list(result.tail)
+            _log_boundary_output(
+                mode=mode,
+                attempt=attempt + 1,
+                result=result,
+                cells=cells,
+                tail=tail,
+            )
+            logger.info(
+                "【记忆耗时-Boundary检测】",
+                request_id=get_current_request_id(),
+                session_id=get_current_session_id(),
+                owner_id=get_current_owner_id(),
+                mode=mode,
+                attempt=attempt + 1,
+                message_count=len(merged),
+                cell_count=len(cells),
+                tail_count=len(tail),
+                is_final=is_final,
+                duration_ms=elapsed_ms(start),
+                success=True,
+            )
+            return cells, tail
         except ValueError as err:
             last_err = err
+            logger.info(
+                "【记忆耗时-Boundary检测】",
+                request_id=get_current_request_id(),
+                session_id=get_current_session_id(),
+                owner_id=get_current_owner_id(),
+                mode=mode,
+                attempt=attempt + 1,
+                message_count=len(merged),
+                is_final=is_final,
+                duration_ms=elapsed_ms(start),
+                success=False,
+                error_type=type(err).__name__,
+            )
             logger.warning(
                 "boundary_detect_retry",
                 extra={
@@ -262,6 +360,55 @@ async def _detect(
             )
     assert last_err is not None
     raise last_err
+
+
+def _log_boundary_output(
+    *,
+    mode: Mode,
+    attempt: int,
+    result: object,
+    cells: list[MemCell],
+    tail: list[ConversationItem],
+) -> None:
+    """Log the parsed boundary detector output as one compact JSON line."""
+    logger.info(
+        "boundary_detection_model_output",
+        mode=mode,
+        attempt=attempt,
+        output=_compact_json(
+            {
+                "result": _to_jsonable(result),
+                "cell_count": len(cells),
+                "tail_count": len(tail),
+            }
+        ),
+    )
+
+
+def _compact_json(value: object) -> str:
+    return json.dumps(
+        _to_jsonable(value),
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+
+
+def _to_jsonable(value: object) -> object:
+    if hasattr(value, "model_dump"):
+        return _to_jsonable(value.model_dump(mode="json"))  # type: ignore[attr-defined]
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return _to_jsonable(dataclasses.asdict(value))
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, dict):
+        return {str(k): _to_jsonable(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set)):
+        return [_to_jsonable(v) for v in value]
+    if isinstance(value, str | int | float | bool) or value is None:
+        return value
+    if hasattr(value, "__dict__"):
+        return _to_jsonable(vars(value))
+    return repr(value)
 
 
 # ── CanonicalMessage → algo wire types ────────────────────────────────────

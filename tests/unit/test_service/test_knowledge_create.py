@@ -14,9 +14,13 @@ import pytest
 from everalgo.types import KnowledgeMemory, ParsedContent
 
 from everos.service.knowledge import (
+    AnalysisEvidenceQuote,
+    AnalysisFactor,
+    AnalysisTurningPoint,
     CreateDocumentResult,
     DuplicateDocumentError,
     ExtractionEmptyError,
+    create_analysis_document,
     create_document,
 )
 
@@ -279,3 +283,74 @@ async def test_create_document_ensures_taxonomy(
 
     mock_ensure.assert_called_once_with(knowledge_dir)
     mock_parse.assert_called_once_with(knowledge_dir / ".taxonomy.md")
+
+
+async def test_create_analysis_document_builds_stable_topic_tree(
+    knowledge_dir: Path,
+) -> None:
+    """Structured deal analysis is written as a deterministic Knowledge tree."""
+    doc_dir = knowledge_dir / "transaction_success" / "deal_doc"
+
+    with (
+        patch(f"{_MOD}.ensure_taxonomy") as mock_ensure,
+        patch(f"{_MOD}.KnowledgeWriter") as mock_writer_cls,
+        patch(f"{_MOD}.knowledge_document_repo") as mock_repo,
+    ):
+        mock_writer_cls.write = AsyncMock(return_value=doc_dir)
+        mock_repo.doc_id_exists = AsyncMock(return_value=False)
+
+        result = await create_analysis_document(
+            case_id="case-001",
+            outcome="success",
+            summary="客户接受续保方案并完成支付。",
+            knowledge_dir=knowledge_dir,
+            doc_id="d_abc123000000",
+            analysis_report_markdown="# 分析报告\n\n客户最终成交。\n",
+            customer_profile={"intent": "续保", "concerns": ["价格"]},
+            deal_factors=[
+                AnalysisFactor(
+                    factor="回应价格异议",
+                    evidence="销售解释新增保障后客户接受。",
+                    impact="positive",
+                )
+            ],
+            turning_points=[
+                AnalysisTurningPoint(
+                    time="00:08:32",
+                    event="客户询问支付方式",
+                    reason="优惠截止时间促成决策",
+                )
+            ],
+            evidence_quotes=[
+                AnalysisEvidenceQuote(
+                    speaker="customer",
+                    text="价格比去年高了一点。",
+                    time="00:04:10",
+                    channel="phone",
+                )
+            ],
+        )
+
+    assert isinstance(result, CreateDocumentResult)
+    assert result.doc_id == "d_abc123000000"
+    assert result.category_id == "transaction_success"
+    assert result.topic_count == 7
+    mock_ensure.assert_called_once_with(knowledge_dir)
+
+    memories = mock_writer_cls.write.call_args.args[0]
+    assert memories[0].topic == "交易成功分析-case-001"
+    assert memories[0].children_index == [1, 2, 3, 4, 5, 6, 7]
+    assert [m.topic for m in memories[1:]] == [
+        "交易结论",
+        "客户画像与需求",
+        "成交因素",
+        "失败因素",
+        "关键转折点",
+        "证据片段",
+        "可复用经验与SOP",
+    ]
+    assert all(m.category_id == "transaction_success" for m in memories)
+    assert "outcome:success" in memories[1].content_labels
+    assert (doc_dir / "分析报告.md").read_text(encoding="utf-8").startswith(
+        "# 分析报告"
+    )

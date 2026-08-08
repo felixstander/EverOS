@@ -10,6 +10,7 @@ server-side and does not expose this endpoint).
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Annotated, Any, Literal
 
@@ -19,11 +20,14 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 from everos.component.git_committer import commit_memory_files
 from everos.component.request_context import request_context
 from everos.config import load_settings
-from everos.core.errors import MultimodalError
+from everos.core.errors import UnsupportedModalityError as MultimodalError
+from everos.core.observability.logging import get_logger
+from everos.core.observability.timing import elapsed_ms, timing_start
 from everos.entrypoints.api.utils import extract_request_id
 from everos.service import memorize
 
 router = APIRouter(prefix="/api/v1/memory", tags=["memory"])
+logger = get_logger(__name__)
 
 
 # ── Path-safe identifier ────────────────────────────────────────────────────
@@ -176,11 +180,36 @@ async def add_memory(
 ) -> SuccessEnvelope[AddResponseData]:
     """Add messages into the user-memory + agent-memory pipelines."""
     request_id = extract_request_id(request)
+    start = timing_start()
     try:
-        with request_context(request_id):
+        with request_context(request_id, session_id=req.session_id):
             result = await memorize(req.model_dump())
     except MultimodalError as exc:
+        logger.info(
+            "【接口耗时-记忆新增】",
+            request_id=request_id,
+            app_id=req.app_id,
+            project_id=req.project_id,
+            session_id=req.session_id,
+            message_count=len(req.messages),
+            duration_ms=elapsed_ms(start),
+            success=False,
+            error_type=type(exc).__name__,
+        )
         raise HTTPException(status_code=415, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.info(
+            "【接口耗时-记忆新增】",
+            request_id=request_id,
+            app_id=req.app_id,
+            project_id=req.project_id,
+            session_id=req.session_id,
+            message_count=len(req.messages),
+            duration_ms=elapsed_ms(start),
+            success=False,
+            error_type=type(exc).__name__,
+        )
+        raise
 
     settings = load_settings()
     if settings.git.auto_commit and result.extracted_md_paths:
@@ -195,6 +224,28 @@ async def add_memory(
             timeout_seconds=settings.git.timeout_seconds,
         )
 
+    logger.info(
+        "【接口耗时-记忆新增】",
+        request_id=request_id,
+        app_id=req.app_id,
+        project_id=req.project_id,
+        session_id=req.session_id,
+        message_count=result.message_count,
+        status=result.status,
+        extracted_md_count=len(result.extracted_md_paths),
+        duration_ms=elapsed_ms(start),
+        success=True,
+    )
+    logger.info(
+        "【接口出参-记忆新增】",
+        request_id=request_id,
+        app_id=req.app_id,
+        project_id=req.project_id,
+        session_id=req.session_id,
+        message_count=result.message_count,
+        status=result.status,
+        messages=_format_message_previews(req.messages),
+    )
     return SuccessEnvelope(
         request_id=request_id,
         data=AddResponseData(
@@ -215,20 +266,44 @@ async def flush_memory(
     does not expose this endpoint.
     """
     request_id = extract_request_id(request)
-    with request_context(request_id):
-        result = await memorize(
-            {
-                "session_id": req.session_id,
-                "app_id": req.app_id,
-                "project_id": req.project_id,
-                "messages": [],
-            },
-            is_final=True,
+    start = timing_start()
+    try:
+        with request_context(request_id, session_id=req.session_id):
+            result = await memorize(
+                {
+                    "session_id": req.session_id,
+                    "app_id": req.app_id,
+                    "project_id": req.project_id,
+                    "messages": [],
+                },
+                is_final=True,
+            )
+    except Exception as exc:
+        logger.info(
+            "【接口耗时-记忆落盘】",
+            request_id=request_id,
+            app_id=req.app_id,
+            project_id=req.project_id,
+            session_id=req.session_id,
+            duration_ms=elapsed_ms(start),
+            success=False,
+            error_type=type(exc).__name__,
         )
+        raise
     # service's ``accumulated`` = nothing to flush (buffer was empty);
     # ``extracted`` = at least one cell carved out.
     status: Literal["extracted", "no_extraction"] = (
         "extracted" if result.status == "extracted" else "no_extraction"
+    )
+    logger.info(
+        "【接口耗时-记忆落盘】",
+        request_id=request_id,
+        app_id=req.app_id,
+        project_id=req.project_id,
+        session_id=req.session_id,
+        status=status,
+        duration_ms=elapsed_ms(start),
+        success=True,
     )
     return SuccessEnvelope(
         request_id=request_id,
@@ -243,3 +318,19 @@ def _format_owner_id(messages: list[MessageItemDTO]) -> str:
 def _format_user_name(messages: list[MessageItemDTO]) -> str:
     names = [m.sender_name for m in messages if m.sender_name]
     return "/".join(sorted(set(names))) if names else "unknown"
+
+
+def _format_message_previews(messages: list[MessageItemDTO]) -> list[str]:
+    return [f"{m.sender_id}: {_preview_content(m.content)}" for m in messages]
+
+
+def _preview_content(content: str | list[ContentItemDTO]) -> str:
+    if isinstance(content, str):
+        text = content
+    else:
+        text = json.dumps(
+            [item.model_dump(exclude_none=True) for item in content],
+            ensure_ascii=False,
+            separators=(",", ":"),
+        )
+    return text[:200]

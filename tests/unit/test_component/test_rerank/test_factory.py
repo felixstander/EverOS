@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 from pydantic import SecretStr
 
+from everos.component.model_timing import TimedRerankProvider
 from everos.component.rerank import (
     DashScopeRerankProvider,
     DeepInfraRerankProvider,
@@ -53,7 +54,8 @@ def test_deepinfra_builds_provider() -> None:
         base_url="https://api/v1/inference",
     )
     p = build_rerank_provider(s)
-    assert isinstance(p, DeepInfraRerankProvider)
+    assert isinstance(p, TimedRerankProvider)
+    assert isinstance(p.__wrapped__, DeepInfraRerankProvider)
 
 
 def test_vllm_accepts_empty_api_key() -> None:
@@ -65,7 +67,8 @@ def test_vllm_accepts_empty_api_key() -> None:
         base_url="http://localhost:8000/v1",
     )
     p = build_rerank_provider(s)
-    assert isinstance(p, VllmRerankProvider)
+    assert isinstance(p, TimedRerankProvider)
+    assert isinstance(p.__wrapped__, VllmRerankProvider)
 
 
 def test_vllm_with_api_key() -> None:
@@ -76,7 +79,8 @@ def test_vllm_with_api_key() -> None:
         base_url="http://localhost:8000/v1",
     )
     p = build_rerank_provider(s)
-    assert isinstance(p, VllmRerankProvider)
+    assert isinstance(p, TimedRerankProvider)
+    assert isinstance(p.__wrapped__, VllmRerankProvider)
 
 
 def test_dashscope_requires_api_key() -> None:
@@ -98,7 +102,8 @@ def test_dashscope_builds_provider() -> None:
         base_url="https://dashscope.aliyuncs.com",
     )
     p = build_rerank_provider(s)
-    assert isinstance(p, DashScopeRerankProvider)
+    assert isinstance(p, TimedRerankProvider)
+    assert isinstance(p.__wrapped__, DashScopeRerankProvider)
 
 
 def test_dashscope_supports_gte_rerank_v2_only() -> None:
@@ -120,7 +125,9 @@ def test_infers_dashscope_from_base_url() -> None:
         api_key=SecretStr("k"),
         base_url="https://dashscope.aliyuncs.com",
     )
-    assert isinstance(build_rerank_provider(s), DashScopeRerankProvider)
+    p = build_rerank_provider(s)
+    assert isinstance(p, TimedRerankProvider)
+    assert isinstance(p.__wrapped__, DashScopeRerankProvider)
 
 
 def test_infers_deepinfra_from_base_url() -> None:
@@ -131,7 +138,9 @@ def test_infers_deepinfra_from_base_url() -> None:
         api_key=SecretStr("k"),
         base_url="https://api.deepinfra.com/v1/inference",
     )
-    assert isinstance(build_rerank_provider(s), DeepInfraRerankProvider)
+    p = build_rerank_provider(s)
+    assert isinstance(p, TimedRerankProvider)
+    assert isinstance(p.__wrapped__, DeepInfraRerankProvider)
 
 
 def test_unknown_host_falls_back_to_deepinfra() -> None:
@@ -142,7 +151,9 @@ def test_unknown_host_falls_back_to_deepinfra() -> None:
         api_key=SecretStr("k"),
         base_url="https://rerank.internal.example/v1",
     )
-    assert isinstance(build_rerank_provider(s), DeepInfraRerankProvider)
+    p = build_rerank_provider(s)
+    assert isinstance(p, TimedRerankProvider)
+    assert isinstance(p.__wrapped__, DeepInfraRerankProvider)
 
 
 def test_explicit_provider_overrides_inference() -> None:
@@ -153,4 +164,6 @@ def test_explicit_provider_overrides_inference() -> None:
         api_key=SecretStr("k"),
         base_url="https://dashscope.aliyuncs.com",
     )
-    assert isinstance(build_rerank_provider(s), VllmRerankProvider)
+    p = build_rerank_provider(s)
+    assert isinstance(p, TimedRerankProvider)
+    assert isinstance(p.__wrapped__, VllmRerankProvider)

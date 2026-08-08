@@ -28,7 +28,14 @@ from pathlib import Path
 from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AliasChoices, BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import (
+    AliasChoices,
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    field_validator,
+)
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -481,6 +488,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="EVEROS_",
         env_nested_delimiter="__",
+        env_file=".env",
+        env_file_encoding="utf-8",
         toml_file=_DEFAULT_TOML_PATH,
         extra="ignore",
     )
@@ -520,10 +529,11 @@ class Settings(BaseSettings):
         dotenv_settings: PydanticBaseSettingsSource,
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
-        """Source order: init_args > env_vars > everos.toml > default.toml."""
+        """Source order: init_args > env_vars > .env > everos.toml > default."""
         sources: list[PydanticBaseSettingsSource] = [
             init_settings,
             env_settings,
+            dotenv_settings,
         ]
         # Attempt to load <root>/everos.toml if it exists.
         everos_toml = resolve_root() / "everos.toml"
